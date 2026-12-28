@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kanban Board</string>
+    <string name="title_activity_main">Kanban Board</string>
+    <string name="package_name">ai.kanban.board</string>
+    <string name="custom_url_scheme">ai.kanban.board</string>
+</resources>

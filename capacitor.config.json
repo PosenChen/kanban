@@ -1,0 +1,9 @@
+{
+  "appId": "ai.kanban.board",
+  "appName": "Kanban Board",
+  "webDir": "dist",
+  "backgroundColor": "#0b1220",
+  "server": {
+    "androidScheme": "https"
+  }
+}
