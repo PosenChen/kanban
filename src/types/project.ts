@@ -66,6 +66,8 @@ export interface Todo {
   sort_order: number  // 0 = top, higher = lower
   description?: string
   completed: boolean
+  due_date?: string       // YYYY-MM-DD — 到期日；undefined = 無日期（不進「今日待辦」）
+  completed_date?: string // YYYY-MM-DD — 完成日；標記完成時蓋戳、取消完成時清除
   created_at: string
   updated_at: string
   archived_at?: string // YYYY-MM-DD — 退場日；undefined = 仍在總覽
