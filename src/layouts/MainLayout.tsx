@@ -19,6 +19,9 @@ function MainLayout() {
             </Link>
             <nav className="flex items-center gap-1">
               <Link to="/" className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${isActive('/') ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 font-medium' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-200'}`}>
+                今日
+              </Link>
+              <Link to="/gantt" className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${location.pathname.startsWith('/gantt') ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 font-medium' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-200'}`}>
                 甘特圖
               </Link>
               <Link to="/board" className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${location.pathname === '/board' ? 'bg-blue-50 dark:bg-blue-950 text-blue-600 font-medium' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-200'}`}>

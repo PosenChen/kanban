@@ -52,7 +52,7 @@ function DailyPage() {
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 text-center">
         {/* Back button */}
         <button
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/gantt')}
           className="flex items-center justify-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-200 mb-3"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -158,7 +158,7 @@ function DailyPage() {
 
           {/* Add todo quick action */}
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/gantt')}
             className="w-full py-3 border-2 border-dashed border-teal-300 rounded-xl text-teal-400 hover:border-teal-500 hover:text-teal-600 transition-colors text-sm"
           >
             + 新增待辦事項
@@ -327,7 +327,7 @@ function DailyPage() {
                 tags: [],
                 description: '',
               })
-              navigate('/')
+              navigate('/gantt')
             }}
             className="w-full mt-3 py-3 border-2 border-dashed border-purple-300 rounded-xl text-gray-400 dark:text-gray-500 hover:border-purple-400 hover:text-purple-500 transition-colors text-sm"
           >
@@ -351,7 +351,7 @@ function DailyPage() {
             tags: [],
             progress: 0,
           })
-          navigate('/')
+          navigate('/gantt')
         }}
         className="w-full md:max-w-md self-center py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl text-gray-400 dark:text-gray-500 hover:border-blue-400 hover:text-blue-500 transition-colors text-sm"
       >

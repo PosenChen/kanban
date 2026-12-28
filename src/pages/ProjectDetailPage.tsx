@@ -26,7 +26,7 @@ function ProjectDetailPage() {
       <div className="flex items-center justify-center h-64 text-gray-400 dark:text-gray-500">
         <div className="text-center">
           <p className="text-lg mb-2">找不到此專案</p>
-          <button onClick={() => navigate('/')} className="text-blue-500 hover:underline">
+          <button onClick={() => navigate('/gantt')} className="text-blue-500 hover:underline">
             返回總覽
           </button>
         </div>
@@ -59,7 +59,7 @@ function ProjectDetailPage() {
   const handleDelete = () => {
     if (confirmDelete) {
       remove(id)
-      navigate('/')
+      navigate('/gantt')
     } else {
       setConfirmDelete(true)
       setTimeout(() => setConfirmDelete(false), 3000)
@@ -76,7 +76,7 @@ function ProjectDetailPage() {
       {/* Back button */}
       <div className="flex items-center gap-4">
         <button
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/gantt')}
           className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:text-gray-200"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
