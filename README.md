@@ -8,9 +8,9 @@
 |------|------|
 | 🌐 **部署站點** | [posenchen.github.io/kanban](https://posenchen.github.io/kanban/) |
 | 📅 **專案啟動** | 2026-08-22 |
-| 🔄 **最新版本** | 2026-09-27 |
+| 🔄 **最新版本** | 2026-12-28 |
 | 📦 **技術架構** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **單元測試** | Vitest（102 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、store 流程） |
+| 🧪 **單元測試** | Vitest（123 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、store 流程） |
 | 🐙 **原始碼** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **資料備份倉庫** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -20,6 +20,7 @@
 
 | 功能 | 說明 |
 |------|------|
+| **今日儀表板（登陸頁）** | `/` 一開站即「今日」：左欄今日待辦（**逾期紅徽章→今天到期→流水帳→今日專案/活動**＋快速新增待辦預設今天到期），右欄今日已完成（待辦/流水帳/專案，可收合、狀態持久化）；聚合邏輯走 `todayUtils.buildTodayBoard` 純函式（16 tests），甘特圖搬至 `/gantt` |
 | **甘特圖視圖** | 凍結式側欄 + 可滾動 SVG 時間軸（左右逐列鎖定對齊）、父/子專案分層展開、里程碑菱形◆、今日醒目標示、活動列隨機穩定色 |
 | **甘特圖拖曳編輯** | 直接拖曳色塊/活動條移動日期、左右邊緣手柄縮放長短；幽靈預覽（ghost preview）、逐日吸附（day-snap）、點擊/拖曳安全區分 |
 | **優先級飽和度色階** | 色塊**一律**依優先級飽和度 100/72/45 分級（20260905 起常駐，原開關已移除），圖例常顯；淺色模式自動夾取亮度保證白字對比 |
@@ -29,7 +30,7 @@
 | **流水帳（日常例行事）** | 總覽頁 📒 流水帳彈窗：依**星期 / 月內日 / 標籤**三維度觸發（同維度 OR、跨維度 OR、全空不出現），每日勾選打勾（隔天自動失效），CRUD + GitHub 同步（`routines.json`） |
 | **專案模板匯入** | 匯出含子樹的模板 JSON（`anchor_start` 記 workflow 起點）；匯入自動偵測模板 → 發新 ID、父連重掛、日期**重錨定至今日**、狀態重置準備中/進度歸零，附加不覆蓋（每年固定專案一鍵重用） |
 | **活動管理** | 可新增/編輯/刪除活動，支援**跨天日期範圍**（同名且日期相鄰自動合併）、標籤篩選、甘特圖色塊顯示 |
-| **待辦事項** | 名稱/優先級/說明，CRUD 操作，完成狀態標記，▲▼ 排序 |
+| **待辦事項** | 名稱/優先級/說明/**到期日**，CRUD 操作，完成狀態標記（**自動蓋 `completed_date` 完成戳**），▲▼ 排序＋拖曳；甘特側欄日期徽章（逾期紅/今天橘/日期灰）；今日儀表板聚合逾期/今天到期/今日完成 |
 | **自動退場（檔案庫）** | 完成逾期的專案群組／活動／待辦自動退場（預設 14 天，設定頁可調 `kanban_archive_days`），總覽全數過濾；`/archive` 頁按月分組，一鍵還原（專案自動補還祖先鏈）或確認後永久刪除，**絕不自動刪除資料** |
 | **搜尋與篩選** | 全文搜尋 + 狀態/優先級/標籤多條件篩選；優先級篩選**同步過濾待辦清單**，空結果顯示篩選提示 |
 | **標籤快速選取** | 專案/活動表單移除預填標籤，改由「工作 / 採購 / 上課…」快速選取按鈕選標籤 |
@@ -56,7 +57,7 @@
 - **樣式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自繪 SVG 甘特圖（不依賴 frappe-gantt 渲染元件）
 - **狀態管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驅動重繪
 - **數據持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **單元測試**: Vitest（18 test files / 102 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、store 整合流程）
+- **單元測試**: Vitest（20 test files / 123 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -72,7 +73,7 @@ kanban/
 ├── requirements.md           # 需求規格書 + Roadmap
 ├── .github/workflows/deploy.yml  # GitHub Actions CI/CD（Node 20 + npm ci → build → Pages）
 └── src/
-    ├── App.tsx               # 主應用路由（/ /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings）+ 全域 ThemeToggle
+    ├── App.tsx               # 主應用路由（/ 今日儀表板 /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings）+ 全域 ThemeToggle
     ├── main.tsx
     ├── types/
     │   └── project.ts        # 資料型別 (Project, Milestone, Todo, Routine, LedgerEntry, Memo, Topic, ProjectTemplate) + 狀態/優先級設定
@@ -84,6 +85,7 @@ kanban/
     │   ├── store.ledger.test.ts  # store 記帳 CRUD 測試（2 tests）
     │   ├── store.memo.test.ts    # store 備忘 CRUD 測試（2 tests）
     │   ├── store.todo.test.ts    # store 新增待辦置頂測試（3 tests）
+    │   ├── store.todo.due.test.ts # store 待辦蓋戳/到期日測試（5 tests）
     │   ├── store.topic.test.ts   # store 選題 CRUD/輪流測試（4 tests）
     │   ├── store.syncguard.test.ts # store 同步防護：空覆蓋跳過/上傳/409（4 tests）
     │   └── store.crossdevice.test.ts # store 跨裝置合併（雙裝置 mock，相對日期，3 tests）
@@ -105,6 +107,8 @@ kanban/
     │   ├── memoUtils.test.ts       # 備忘單元測試（5 tests）
     │   ├── topicUtils.ts          # 選題輪流純函式（todayTopic/領題/交卷/調序/重排）
     │   ├── topicUtils.test.ts       # 選題單元測試（7 tests）
+    │   ├── todayUtils.ts          # 今日儀表板聚合純函式（buildTodayBoard：待辦/流水帳/專案/活動九清單）
+    │   ├── todayUtils.test.ts      # 今日聚合單元測試（16 tests）
     │   ├── exportUtils.ts      # 專案模板組裝/匯出 + 日期重錨定 + Word HTML builder
     │   ├── exportUtils.test.ts     # 模板單元測試（5 tests）
     │   ├── syncGuardUtils.ts   # 同步防護純函式（空覆蓋跳過/計畫/mergeById 合併/差異偵測/筆數摘要）
@@ -120,7 +124,8 @@ kanban/
     ├── layouts/
     │   └── MainLayout.tsx      # 導航列
     └── pages/
-        ├── GanttPage.tsx       # 甘特圖總覽頁（凍結側欄/SVG 渲染/拖曳編輯/拖曳排序/活動與待辦 CRUD）
+        ├── TodayPage.tsx       # 今日儀表板頁（/ 登陸：今日待辦＋今日已完成＋快速新增）
+        ├── GanttPage.tsx       # 甘特圖總覽頁（/gantt：凍結側欄/SVG 渲染/拖曳編輯/拖曳排序/活動與待辦 CRUD）
         ├── KanbanBoard.tsx     # 看板頁面（四欄）
         ├── DailyPage.tsx       # 日曆詳細頁（響應式三欄）
         ├── ProjectDetailPage.tsx  # 專案詳細頁（含返回父專案）
@@ -424,7 +429,7 @@ npm run preview
 ### 🗓️ 20260927 — 自動推送安全門（封死樣本污染雲端）
 
 - **根因**：`scheduleGitHubSync()` 在模組求值期即被 migration／`autoArchive()`→`emit` 觸發——**全新裝置第一次開站、尚未做任何修改**，就把預設樣本資料推到雲端，污染共用倉庫
-- **修正（多重安全門）**：`scheduleGitHubSync()` 新增五道非 force 闸门——① `initializing`（開站落地期 seed/migration/autoArchive 不推，落地完成才放開）② `_isBrowser`（node／Vitest 測試環境不觸網）③ `autoPulling`（拉取中不推，拉取後由 `lastPullHadLocalChanges` 差異偵測接手補推）④ `crossTabReload`（同瀏覽器他頁變更只刷 UI、不重複推）⑤ 純本地模式不自動推（手動上傳按鈕不受限）；force 可跳過全部
+- **修正（多重安全門）**：`scheduleGitHubSync()` 新增五道非 force 閘門——① `initializing`（開站落地期 seed/migration/autoArchive 不推，落地完成才放開）② `_isBrowser`（node／Vitest 測試環境不觸網）③ `autoPulling`（拉取中不推，拉取後由 `lastPullHadLocalChanges` 差異偵測接手補推）④ `crossTabReload`（同瀏覽器他頁變更只刷 UI、不重複推）⑤ 純本地模式不自動推（手動上傳按鈕不受限）；force 可跳過全部
 - **409 自愈**：推送遇衝突（其他裝置先改）→ 自動 `autoPullIfCloud(true)` 下載合併，本地保持最新，下次修改自然回推，不再卡死衝突
 - 工程：雙裝置回歸測試改採**相對日期** fixture（原固定 `2026-09-10` 時間戳隨時間推進跨過 14 天退場門檻、被 `autoArchive()` 標記後從 `getTodos()` 過濾掉，是枚 flaky 時間炸彈）— 全數 **93 tests passed**
 - 工程：`git rm --cached node_modules`（3,589 檔）+ `.DS_Store` 取消追蹤——CI 已用 `npm ci`，追蹤的 `node_modules` 純膨脹且與部署指引相衝，避免每個 Fork 繼承數千無用檔案
@@ -443,6 +448,16 @@ npm run preview
 - **設定頁新增「🏷️ 預設標籤」**：四組可編輯標籤（pill＋✕ 移除、輸入＋Enter 新增、↺ 還原預設），另加「⚙️ 可設定選項」參考（預設標籤／自動退場天數／深淺主題／雲端同步模式；說明甘特圖色塊依優先級自動調色）
 - 工程：`tagPresets.test.ts`（6 tests）— 全數 **102 tests passed**
 
+### 🗓️ 20261228 — 今日儀表板（登陸頁 Today-First）
+
+- **登陸頁改造**：`/` 從甘特圖換成「今日」儀表板（`TodayPage`），甘特圖搬至 `/gantt`；各頁「返回總覽」連結同步改指 `/gantt`，甘特頁工具列加「🏠 今日」返回入口
+- **今日待辦聚合**：新增 `utils/todayUtils.ts` `buildTodayBoard()` 純函式——逾期紅徽章→今天到期→流水帳（未勾）→今日專案/活動精簡列，全部以注入日期計算（無時間炸彈）；無到期日的舊待辦不進清單、只留「另有 N 筆」提示列連甘特頁
+- **待辦到期日**：`Todo` 新增可選欄位 `due_date`／`completed_date`（零遷移、舊資料兼容）；`updateTodo` 標記完成時自動蓋 `completed_date` 戳、取消完成時清除；甘特頁待辦表單加到期日（今天/明天/下週/清除快速按鈕）＋側欄日期徽章（逾期紅/今天橘/MM-DD 灰）；新增待辦預設今天到期
+- **今日已完成**：右欄彙整今日勾選的流水帳、完成的待辦（`completed_date` = today）、完成的專案（`actual_end_date` = today，未填時 fallback `updated_at` 本地日）；可收合、狀態存 `kanban_today_done_open`
+- **今日頁快速新增**：inline 迷你表單（名稱＋優先級，due_date 預設今天）；「＋活動」導流甘特頁
+- **同步零變更**：新欄位隨現有 `todos.json` 走，`mergeById` LWW 跨裝置合併無需改動；舊版客戶端讀寫不受影響
+- 工程：`todayUtils.test.ts`（16 tests）＋`store.todo.due.test.ts`（5 tests）— 全數 **123 tests passed**
+
 ---
 
 ## 🗺️ Roadmap
@@ -459,7 +474,7 @@ npm run preview
 - [x] 記帳（/ledger：收支＋月度統計＋GitHub 同步）
 - [x] 備忘錄（/memo：便條＋搜尋＋標籤＋📌 置頂＋GitHub 同步）
 - [x] 選題庫（/topics：每日一文 FIFO 輪流＋領題/交卷＋GitHub 同步）
-- [ ] 待辦事項的日期關聯
+- [x] 待辦事項的日期關聯（20261228：`due_date`＋到期日徽章＋今日儀表板聚合）
 - [ ] 專案子任務管理
 - [ ] 更多視覺自訂選項
 
@@ -471,4 +486,4 @@ MIT
 
 ---
 
-*最後更新：20260927*
+*最後更新：20261228*

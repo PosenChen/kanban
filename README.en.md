@@ -8,9 +8,9 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 |------|------|
 | 🌐 **Live Demo** | [posenchen.github.io/kanban](https://posenchen.github.io/kanban/) |
 | 📅 **Started** | 2026-08-22 |
-| 🔄 **Latest Version** | 2026-09-27 |
+| 🔄 **Latest Version** | 2026-12-28 |
 | 📦 **Stack** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **Unit Tests** | Vitest (102 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, store flows) |
+| 🧪 **Unit Tests** | Vitest (123 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, store flows) |
 | 🐙 **Source** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **Data Backup Repo** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data) (`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`) |
 
@@ -20,6 +20,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 
 | Feature | Description |
 |------|------|
+| **Today Dashboard (landing page)** | `/` opens on "Today": left column today's todos (**overdue red badge → due today → routines → today's projects/activities** + quick-add defaulting to due today), right column done today (todos/routines/projects, collapsible, state persisted); aggregation via `todayUtils.buildTodayBoard` pure function (16 tests); Gantt moved to `/gantt` |
 | **Gantt Chart View** | Frozen sidebar + scrollable SVG timeline (left/right row-locked alignment), parent/child project expand/collapse, milestone diamonds ◆, today highlight, stable random color per activity row |
 | **Gantt Drag Editing** | Drag bars to move dates, edge handles to resize length; ghost preview, day-snap, click/drag safely distinguished |
 | **Priority Saturation Scale** | Bars are **always** colored by priority saturation 100/72/45 (always on since 20260905, the old toggle was removed), legend always visible; light mode auto-clamps brightness to keep white text readable |
@@ -29,7 +30,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | **Routines (流水帳)** | 📒 routine popup on the overview page: triggered by **weekday / day-of-month / tag** (OR within a dimension, OR across dimensions, all-empty = never shown), daily check-off (auto-expires the next day), CRUD + GitHub sync (`routines.json`) |
 | **Project Template Import** | Export a template JSON with the full subtree (`anchor_start` records the workflow start); import auto-detects the template → new IDs, re-parented, dates **re-anchored to today**, status reset to Preparing / progress zeroed, additive (not overwriting) (one-click reuse for annual recurring projects) |
 | **Activity Management** | Add/edit/delete activities, supports **multi-day ranges** (same name + adjacent dates auto-merge), tag filtering, shown as Gantt bars |
-| **Todos** | Name / priority / description, CRUD, completion marking, ▲▼ reorder |
+| **Todos** | Name / priority / description / **due date**, CRUD, completion marking (**auto-stamped `completed_date`**), ▲▼ reorder + drag; Gantt sidebar date badges (overdue red / today orange / date gray); today dashboard aggregates overdue / due-today / done-today |
 | **Auto-Archiving (Archive)** | Overdue-completed project groups / activities / todos auto-retire (default 14 days, adjustable via `kanban_archive_days` in Settings); overview filters all of them; `/archive` groups by month, one-click restore (projects re-attach their ancestor chain) or confirmed permanent delete, **never auto-deletes data** |
 | **Search & Filter** | Full-text search + multi-condition filter by status/priority/tag; priority filter **also filters the todo list**, empty results show a hint |
 | **Tag Quick-Pick** | Project/activity forms drop the pre-filled tags in favor of one-tap quick-pick buttons ("Work / Purchase / Course…") |
@@ -56,7 +57,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 - **Styling**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + hand-rolled SVG Gantt chart (does not depend on the frappe-gantt render component)
 - **State Management**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent-driven re-render
 - **Data Persistence**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **Unit Tests**: Vitest (18 test files / 102 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, store integration flows)
+- **Unit Tests**: Vitest (20 test files / 123 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, store integration flows)
 - **Deploy**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -72,7 +73,7 @@ kanban/
 ├── requirements.md           # requirements spec + Roadmap
 ├── .github/workflows/deploy.yml  # GitHub Actions CI/CD (Node 20 + npm ci → build → Pages)
 └── src/
-    ├── App.tsx               # main app routes (/ /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings) + global ThemeToggle
+    ├── App.tsx               # main app routes (/ today dashboard /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings) + global ThemeToggle
     ├── main.tsx
     ├── types/
     │   └── project.ts        # data types (Project, Milestone, Todo, Routine, LedgerEntry, Memo, Topic, ProjectTemplate) + status/priority config
@@ -84,6 +85,7 @@ kanban/
     │   ├── store.ledger.test.ts  # store ledger CRUD tests (2 tests)
     │   ├── store.memo.test.ts    # store memo CRUD tests (2 tests)
     │   ├── store.todo.test.ts    # store new-todo-top test (3 tests)
+    │   ├── store.todo.due.test.ts # store todo stamping / due-date tests (5 tests)
     │   ├── store.topic.test.ts   # store topic CRUD/rotation tests (4 tests)
     │   ├── store.syncguard.test.ts # store sync guard: empty-overwrite skip / upload / 409 (4 tests)
     │   └── store.crossdevice.test.ts # store cross-device merge (dual-device mock, relative dates, 3 tests)
@@ -105,6 +107,8 @@ kanban/
     │   ├── memoUtils.test.ts       # memo unit tests (5 tests)
     │   ├── topicUtils.ts          # topic rotation pure functions (todayTopic/claim/submit/reorder)
     │   ├── topicUtils.test.ts       # topic unit tests (7 tests)
+    │   ├── todayUtils.ts          # today-board aggregation pure function (buildTodayBoard: todo/routine/project/activity lists)
+    │   ├── todayUtils.test.ts      # today aggregation unit tests (16 tests)
     │   ├── exportUtils.ts      # project template assembly/export + date re-anchor + Word HTML builder
     │   ├── exportUtils.test.ts     # template unit tests (5 tests)
     │   ├── syncGuardUtils.ts   # sync guard pure functions (empty-overwrite skip / plan / mergeById / diff detect / count summary)
@@ -120,7 +124,8 @@ kanban/
     ├── layouts/
     │   └── MainLayout.tsx      # navigation bar
     └── pages/
-        ├── GanttPage.tsx       # Gantt overview page (frozen sidebar / SVG render / drag edit / drag reorder / activity & todo CRUD)
+        ├── TodayPage.tsx       # today dashboard page (/ landing: today's todos + done today + quick-add)
+        ├── GanttPage.tsx       # Gantt overview page (/gantt: frozen sidebar / SVG render / drag edit / drag reorder / activity & todo CRUD)
         ├── KanbanBoard.tsx     # kanban page (four columns)
         ├── DailyPage.tsx       # calendar detail page (responsive three-column)
         ├── ProjectDetailPage.tsx  # project detail page (incl. back to parent)
@@ -440,6 +445,15 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **Settings page added "🏷️ Tag Presets"**: four editable tag groups (pill + ✕ remove, input + Enter add, ↺ reset to defaults), plus a "⚙️ Configurable Options" reference (tag presets / auto-archive days / dark-light theme / cloud-sync mode; notes that Gantt bars are auto-colored by priority)
 - Engineering: `tagPresets.test.ts` (6 tests) — **102 tests passing** overall
 
+### 🗓️ 2026-12-28 — Today dashboard (landing page, Today-First)
+- **Landing page rework**: `/` switched from the Gantt chart to the "Today" dashboard (`TodayPage`); Gantt moved to `/gantt`; all "back to overview" links retargeted to `/gantt`, and the Gantt toolbar gained a "🏠 Today" home button
+- **Today aggregation**: new `utils/todayUtils.ts` `buildTodayBoard()` pure function — overdue (red badge) → due today → routines (unchecked) → today's projects/activities compact rows, all computed from an injected date (no time bombs); undated todos stay out of the lists and only surface as an "N more undated todos →" hint linking to the Gantt page
+- **Todo due dates**: `Todo` gained optional `due_date` / `completed_date` fields (zero migration, old data compatible); `updateTodo` auto-stamps `completed_date` on completion and clears it on un-completion; the Gantt todo form gained a due-date picker (Today / Tomorrow / Next week / Clear quick buttons) plus sidebar date badges (overdue red / today orange / MM-DD gray); new todos default to due today
+- **Done today**: right column aggregates routines checked today, todos completed today (`completed_date` = today), and projects completed today (`actual_end_date` = today, falling back to local `updated_at` date when unset); collapsible, state stored in `kanban_today_done_open`
+- **Quick-add on the today page**: inline mini form (name + priority, due_date defaults to today); "+ activity" routes to the Gantt page
+- **Sync unchanged**: new fields ride the existing `todos.json`; `mergeById` LWW cross-device merge needs no changes; older clients keep working
+- Engineering: `todayUtils.test.ts` (16 tests) + `store.todo.due.test.ts` (5 tests) — **123 tests passing** overall
+
 ---
 
 ## 🗺️ Roadmap
@@ -456,7 +470,7 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - [x] Ledger (/ledger: income/expense + monthly stats + GitHub sync)
 - [x] Memo (/memo: notes + search + tags + 📌 pin + GitHub sync)
 - [x] Topics (/topics: daily writing FIFO rotation + claim/submit + GitHub sync)
-- [ ] Todo date association
+- [x] Todo date association (20261228: `due_date` + badges + today dashboard aggregation)
 - [ ] Project subtask management
 - [ ] More visual customization options
 
@@ -468,4 +482,4 @@ MIT
 
 ---
 
-*Last updated: 2026-09-27*
+*Last updated: 2026-12-28*
