@@ -12,7 +12,7 @@ export interface TodayBoard {
   todosDueToday: Todo[]        // !completed && due_date === today（高→低優先級，再 sort_order）
   todosDoneToday: Todo[]       // completed && completed_date === today（updated_at 新→舊）
   todosUndated: Todo[]         // !completed && 無 due_date（今日頁只顯示計數提示，不混入清單）
-  projectsToday: Project[]     // 橫跨今日 && 未完成 && 未退場（高→低優先級）
+  projectsToday: Project[]     // 橫跨今日 && 未完成 && 未退場 && 非父專案（只列實際執行的子專案；高→低優先級）
   projectsDoneToday: Project[] // status completed && (actual_end_date === today || fallback updated_at 今日)
   milestonesToday: Milestone[] // 橫跨今日 && 未退場（start 早的先）
 }
@@ -58,8 +58,11 @@ export function buildTodayBoard(
 
   // ── 專案 ──
   const live = projects.filter(p => !p.archived_at)
+  // 父專案不進今日清單：父專案是容器（日期範圍彙合子專案），今日頁聚焦實際執行的子專案。
+  // 子專案全部退場時父專案變回可顯示（parentIds 只從 live 計算）。
+  const parentIds = new Set(live.map(p => p.parent_id).filter((x): x is string => x !== null))
   const projectsToday = live
-    .filter(p => p.status !== 'completed' && p.start_date <= today && p.end_date >= today)
+    .filter(p => p.status !== 'completed' && p.start_date <= today && p.end_date >= today && !parentIds.has(p.id))
     .sort((a, b) =>
       PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] ||
       (a.sort_order ?? 0) - (b.sort_order ?? 0))

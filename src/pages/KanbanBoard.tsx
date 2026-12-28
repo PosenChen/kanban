@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useProjects } from '@/hooks/useProjects'
 import { STATUS_CONFIG, PRIORITY_CONFIG } from '@/types/project'
 import type { Project, ProjectStatus } from '@/types/project'
@@ -89,7 +89,7 @@ function KanbanBoard() {
   }, [projects])
 
   const handleEditProject = useCallback((id: string) => {
-    navigate(`/edit/${id}`)
+    navigate(`/project/${id}`) // 原本導向 /edit/:id——App.tsx 無此路由（點擊白屏），改導實際存在的專案詳細頁
   }, [navigate])
 
   const handleDeleteProject = useCallback((id: string) => {
@@ -110,7 +110,16 @@ function KanbanBoard() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2">專案看板</h1>
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">專案看板</h1>
+          <Link
+            to="/"
+            title="返回今日儀表板"
+            className="flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 text-sm font-medium border border-gray-300 dark:border-gray-600 transition-colors"
+          >
+            🏠 今日
+          </Link>
+        </div>
         <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-300">
           <span>總計: {totalProjects} 個專案</span>
           <span>進行中: {activeProjects}</span>

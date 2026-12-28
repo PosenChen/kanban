@@ -137,6 +137,23 @@ describe('專案／活動聚合', () => {
     expect(board.projectsDoneToday.map(p => p.id)).toEqual(['p1'])
   })
 
+  it('父專案不進 projectsToday（父子同列時只留子專案）', () => {
+    const board = buildTodayBoard([], [], [
+      mkProject('parent', { priority: 'high' }),
+      mkProject('childA', { parent_id: 'parent', priority: 'low' }),
+      mkProject('childB', { parent_id: 'parent' }),
+    ], [], TODAY, new Set())
+    expect(board.projectsToday.map(p => p.id)).toEqual(['childB', 'childA'])
+  })
+
+  it('子專案全部退場 → 父專案變回可顯示', () => {
+    const board = buildTodayBoard([], [], [
+      mkProject('parent'),
+      mkProject('child', { parent_id: 'parent', archived_at: TODAY }),
+    ], [], TODAY, new Set())
+    expect(board.projectsToday.map(p => p.id)).toEqual(['parent'])
+  })
+
   it('活動：橫跨今日（含多日）→ milestonesToday（start 早的先）；未來日不進', () => {
     const board = buildTodayBoard([], [], [], [
       mkMilestone('m1', { start_date: '2026-12-20', end_date: '2026-12-30' }),

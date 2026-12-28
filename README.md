@@ -10,7 +10,7 @@
 | 📅 **專案啟動** | 2026-08-22 |
 | 🔄 **最新版本** | 2026-12-28 |
 | 📦 **技術架構** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **單元測試** | Vitest（123 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、store 流程） |
+| 🧪 **單元測試** | Vitest（125 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、store 流程） |
 | 🐙 **原始碼** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **資料備份倉庫** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -20,7 +20,7 @@
 
 | 功能 | 說明 |
 |------|------|
-| **今日儀表板（登陸頁）** | `/` 一開站即「今日」：左欄今日待辦（**逾期紅徽章→今天到期→流水帳→今日專案/活動**＋快速新增待辦預設今天到期），右欄今日已完成（待辦/流水帳/專案，可收合、狀態持久化）；聚合邏輯走 `todayUtils.buildTodayBoard` 純函式（16 tests），甘特圖搬至 `/gantt` |
+| **今日儀表板（登陸頁）** | `/` 一開站即「今日」：左欄今日待辦（**逾期紅徽章→今天到期→流水帳→今日專案/活動**＋快速新增待辦預設今天到期），右欄今日已完成（待辦/流水帳/專案，可收合、狀態持久化）；聚合邏輯走 `todayUtils.buildTodayBoard` 純函式（18 tests，父專案不進清單），甘特圖搬至 `/gantt` |
 | **甘特圖視圖** | 凍結式側欄 + 可滾動 SVG 時間軸（左右逐列鎖定對齊）、父/子專案分層展開、里程碑菱形◆、今日醒目標示、活動列隨機穩定色 |
 | **甘特圖拖曳編輯** | 直接拖曳色塊/活動條移動日期、左右邊緣手柄縮放長短；幽靈預覽（ghost preview）、逐日吸附（day-snap）、點擊/拖曳安全區分 |
 | **優先級飽和度色階** | 色塊**一律**依優先級飽和度 100/72/45 分級（20260905 起常駐，原開關已移除），圖例常顯；淺色模式自動夾取亮度保證白字對比 |
@@ -57,7 +57,7 @@
 - **樣式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自繪 SVG 甘特圖（不依賴 frappe-gantt 渲染元件）
 - **狀態管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驅動重繪
 - **數據持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **單元測試**: Vitest（20 test files / 123 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、store 整合流程）
+- **單元測試**: Vitest（20 test files / 125 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -457,6 +457,11 @@ npm run preview
 - **今日頁快速新增**：inline 迷你表單（名稱＋優先級，due_date 預設今天）；「＋活動」導流甘特頁
 - **同步零變更**：新欄位隨現有 `todos.json` 走，`mergeById` LWW 跨裝置合併無需改動；舊版客戶端讀寫不受影響
 - 工程：`todayUtils.test.ts`（16 tests）＋`store.todo.due.test.ts`（5 tests）— 全數 **123 tests passed**
+
+### 🗓️ 20261228 — 今日儀表板修正＋看板頁返回入口
+
+- **看板頁（/board）**：頁首加「🏠 今日」返回按鈕（導向 `/`）；順手修復卡片點擊導向不存在的 `/edit/:id`（白屏）——改導 `/project/:id` 專案詳細頁
+- **今日專案清單排除父專案**：`buildTodayBoard` 的 `projectsToday` 不再列父專案（父是容器、日期範圍彙合子專案，今日頁聚焦實際執行的子專案；父子同列時只留子）；子專案全部退場時父專案變回可顯示；+2 tests（todayUtils 共 18、全數 **125 tests passed**）
 
 ---
 

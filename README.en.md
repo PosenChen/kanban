@@ -10,7 +10,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | 📅 **Started** | 2026-08-22 |
 | 🔄 **Latest Version** | 2026-12-28 |
 | 📦 **Stack** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **Unit Tests** | Vitest (123 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, store flows) |
+| 🧪 **Unit Tests** | Vitest (125 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, store flows) |
 | 🐙 **Source** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **Data Backup Repo** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data) (`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`) |
 
@@ -20,7 +20,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 
 | Feature | Description |
 |------|------|
-| **Today Dashboard (landing page)** | `/` opens on "Today": left column today's todos (**overdue red badge → due today → routines → today's projects/activities** + quick-add defaulting to due today), right column done today (todos/routines/projects, collapsible, state persisted); aggregation via `todayUtils.buildTodayBoard` pure function (16 tests); Gantt moved to `/gantt` |
+| **Today Dashboard (landing page)** | `/` opens on "Today": left column today's todos (**overdue red badge → due today → routines → today's projects/activities** + quick-add defaulting to due today), right column done today (todos/routines/projects, collapsible, state persisted); aggregation via `todayUtils.buildTodayBoard` pure function (18 tests, parent projects excluded); Gantt moved to `/gantt` |
 | **Gantt Chart View** | Frozen sidebar + scrollable SVG timeline (left/right row-locked alignment), parent/child project expand/collapse, milestone diamonds ◆, today highlight, stable random color per activity row |
 | **Gantt Drag Editing** | Drag bars to move dates, edge handles to resize length; ghost preview, day-snap, click/drag safely distinguished |
 | **Priority Saturation Scale** | Bars are **always** colored by priority saturation 100/72/45 (always on since 20260905, the old toggle was removed), legend always visible; light mode auto-clamps brightness to keep white text readable |
@@ -57,7 +57,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 - **Styling**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + hand-rolled SVG Gantt chart (does not depend on the frappe-gantt render component)
 - **State Management**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent-driven re-render
 - **Data Persistence**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **Unit Tests**: Vitest (20 test files / 123 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, store integration flows)
+- **Unit Tests**: Vitest (20 test files / 125 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, store integration flows)
 - **Deploy**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -453,6 +453,11 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **Quick-add on the today page**: inline mini form (name + priority, due_date defaults to today); "+ activity" routes to the Gantt page
 - **Sync unchanged**: new fields ride the existing `todos.json`; `mergeById` LWW cross-device merge needs no changes; older clients keep working
 - Engineering: `todayUtils.test.ts` (16 tests) + `store.todo.due.test.ts` (5 tests) — **123 tests passing** overall
+
+### 🗓️ 2026-12-28 — Today dashboard fixes + board page home button
+
+- **Board page (/board)**: added a "🏠 Today" home button in the header (links to `/`); also fixed card clicks navigating to the nonexistent `/edit/:id` (blank screen) — now goes to `/project/:id`
+- **Today list excludes parent projects**: `buildTodayBoard`'s `projectsToday` no longer lists parent projects (parents are containers aggregating children; the today page focuses on actually-executed children); when all children are archived the parent becomes listable again; +2 tests (todayUtils 18 total, **125 tests passing** overall)
 
 ---
 
