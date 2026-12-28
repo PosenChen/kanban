@@ -4,7 +4,7 @@ import { useProjects } from '@/hooks/useProjects'
 import { projectStore, setStorageSource } from '@/data/localStorageStore'
 import { STATUS_CONFIG, WEEKDAY_LABELS, type Project, type Milestone, type Todo, type ProjectPriority, type Routine } from '@/types/project'
 import { getTagPresets } from '@/utils/tagPresets'
-import { dateToStr } from '@/utils/dateUtils'
+import { dateToStr, getDaysDiff } from '@/utils/dateUtils'
 import { getActiveRoutines, isDoneToday, todayStr } from '@/utils/routineUtils'
 import { nextIdAfter } from '@/utils/reorderUtils'
 import { useDragReorder } from '@/hooks/useDragReorder'
@@ -344,6 +344,7 @@ function GanttPage() {
   const [todoName, setTodoName] = useState('')
   const [todoPriority, setTodoPriority] = useState<ProjectPriority>('medium')
   const [todoDesc, setTodoDesc] = useState('')
+  const [todoDueDate, setTodoDueDate] = useState('') // YYYY-MM-DD；'' = 無到期日（20261228 今日儀表板）
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -369,6 +370,7 @@ function GanttPage() {
     setTodoName('')
     setTodoPriority('medium')
     setTodoDesc('')
+    setTodoDueDate(todayStr()) // 新增預設今天到期（今日儀表板：預設進「今天到期」區）
     setShowTodoModal(true)
   }, [])
 
@@ -377,6 +379,7 @@ function GanttPage() {
     setTodoName(t.name)
     setTodoPriority(t.priority)
     setTodoDesc(t.description || '')
+    setTodoDueDate(t.due_date || '')
     setShowTodoModal(true)
   }, [])
 
@@ -387,6 +390,7 @@ function GanttPage() {
         name: todoName.trim(),
         priority: todoPriority,
         description: todoDesc.trim() || undefined,
+        due_date: todoDueDate || undefined,
       })
     } else {
       projectStore.addTodo({
@@ -394,14 +398,16 @@ function GanttPage() {
         priority: todoPriority,
         description: todoDesc.trim() || undefined,
         completed: false,
+        due_date: todoDueDate || undefined,
       })
     }
     setTodoName('')
     setTodoPriority('medium')
     setTodoDesc('')
+    setTodoDueDate('')
     setShowTodoModal(false)
     setEditingTodo(null)
-  }, [todoName, todoPriority, todoDesc, editingTodo])
+  }, [todoName, todoPriority, todoDesc, todoDueDate, editingTodo])
 
   const handleToggleTodo = useCallback((id: string) => {
     const t = todos.find(t => t.id === id)
@@ -423,6 +429,7 @@ function GanttPage() {
       priority: editingTodo.priority,
       description: editingTodo.description,
       completed: false,
+      due_date: editingTodo.due_date, // 複製連同帶入到期日
     })
     setShowTodoModal(false)
     setEditingTodo(null)
@@ -1427,6 +1434,26 @@ function GanttPage() {
                   {todo.priority === 'high' ? '高' : todo.priority === 'medium' ? '中' : '低'}
                 </span>
 
+                {/* 到期日徽章（20261228 今日儀表板）：逾期紅／今天橘／其他日期灰；無日期不顯示 */}
+                {todo.due_date && (
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium flex-shrink-0 whitespace-nowrap ${
+                      !todo.completed && todo.due_date < today
+                        ? 'bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400'
+                        : todo.due_date === today
+                          ? 'bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400'
+                          : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+                    }`}
+                    title={`到期日 ${todo.due_date}`}
+                  >
+                    {!todo.completed && todo.due_date < today
+                      ? `逾期${Math.abs(getDaysDiff(todo.due_date, today))}天`
+                      : todo.due_date === today
+                        ? '今天'
+                        : todo.due_date.slice(5)}
+                  </span>
+                )}
+
                 {/* Reorder arrows — first: only ▼, last: only ▲, middle: both (relative to visible list) */}
                 <div className="flex flex-col gap-0 pointer-events-auto">
                   {visibleTodos.indexOf(todo) > 0 && (
@@ -1594,6 +1621,41 @@ function GanttPage() {
                   <option value="medium">中</option>
                   <option value="low">低</option>
                 </select>
+              </div>
+              <div>
+                <label className="block text-sm text-gray-600 dark:text-gray-300 mb-1">到期日（選填）</label>
+                <input
+                  type="date"
+                  value={todoDueDate}
+                  onChange={e => setTodoDueDate(e.target.value)}
+                  className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm"
+                />
+                <div className="flex gap-1.5 mt-1.5">
+                  <button
+                    onClick={() => setTodoDueDate(todayStr())}
+                    className="px-2 py-0.5 text-xs rounded border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-orange-400 hover:text-orange-500 transition-colors"
+                  >
+                    今天
+                  </button>
+                  <button
+                    onClick={() => setTodoDueDate(addDays(todayStr(), 1))}
+                    className="px-2 py-0.5 text-xs rounded border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-blue-400 hover:text-blue-500 transition-colors"
+                  >
+                    明天
+                  </button>
+                  <button
+                    onClick={() => setTodoDueDate(addDays(todayStr(), 7))}
+                    className="px-2 py-0.5 text-xs rounded border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-blue-400 hover:text-blue-500 transition-colors"
+                  >
+                    下週
+                  </button>
+                  <button
+                    onClick={() => setTodoDueDate('')}
+                    className="px-2 py-0.5 text-xs rounded border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-red-400 hover:text-red-500 transition-colors"
+                  >
+                    清除
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-sm text-gray-600 dark:text-gray-300 mb-1">說明 / 備註</label>
