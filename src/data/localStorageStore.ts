@@ -6,6 +6,7 @@ import { isItemArchivable, selectArchivableGroups, type GroupNode } from '@/util
 import { reorderToSlot } from '@/utils/reorderUtils'
 import { shouldSkipEmptyUpload, mergeById, hasLocalNewer } from '@/utils/syncGuardUtils'
 import { todayTopic, claimTopic, releaseTopic, completeTopic, swapPoolOrder, reorderPoolAfterRemove } from '@/utils/topicUtils'
+import { todayStr } from '@/utils/routineUtils'
 
 const STORAGE_KEY_DATA = 'kanban_projects'
 const STORAGE_KEY_MILESTONES = 'kanban_milestones'
@@ -843,6 +844,13 @@ export const projectStore = {
     const idx = todos.findIndex(t => t.id === id)
     if (idx === -1) return undefined
     const updated = { ...todos[idx], ...updates, updated_at: new Date().toISOString() }
+    // completed_date 自動蓋戳（20261228 今日儀表板）：
+    // 標記完成且尚無戳記 → 蓋今天；取消完成 → 清除；顯式帶戳記則尊重呼叫端。
+    if (updates.completed === true && updated.completed_date === undefined) {
+      updated.completed_date = todayStr()
+    } else if (updates.completed === false) {
+      updated.completed_date = undefined
+    }
     todos[idx] = updated
     saveTodos(todos)
     emitTodoChange()
