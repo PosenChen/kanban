@@ -63,7 +63,7 @@ function TopicsPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 max-w-3xl mx-auto">
       <div className="flex items-center gap-2 mb-4">
-        <Link to="/gantt" className="text-sm text-gray-500 dark:text-gray-400 hover:text-blue-500">← 返回</Link>
+        <Link to="/" className="text-sm text-gray-500 dark:text-gray-400 hover:text-blue-500">← 返回</Link>
         <h1 className="text-lg font-bold text-gray-800 dark:text-gray-100 ml-auto">📚 選題庫</h1>
         <button onClick={openAdd} className="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium">＋ 儲備</button>
       </div>

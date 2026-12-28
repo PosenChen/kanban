@@ -859,6 +859,13 @@ function GanttPage() {
             </select>
           </div>
           <div className="flex items-center gap-1.5 md:gap-2 flex-wrap">
+            <Link
+              to="/"
+              title="返回今日儀表板"
+              className="flex items-center gap-1 px-2 md:px-3 py-1.5 md:py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 text-sm font-medium border border-gray-300 dark:border-gray-600 transition-colors"
+            >
+              🏠 今日
+            </Link>
             <button
               onClick={handleAdd}
               title="新增專案"
