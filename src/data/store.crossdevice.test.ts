@@ -60,7 +60,7 @@ describe('跨裝置同步：下載合併刷新同 ID 狀態（B 裝置視角）'
       const path = String(url).split('/contents/')[1]?.split('?')[0] ?? ''
       if ((opts.method ?? 'GET') === 'GET') {
         if (path === 'data/todos.json') return { ok: true, status: 200, json: async () => ({ content: b64([cloudTodo]), sha: 'sha1' }) }
-        if (path === 'data/projects.json') return { ok: true, status: 200, json: async () => ({ content: b64([{ id: 'pZ', name: 'stub', parent_id: null, sort_order: 0, start_date: iso(0).slice(0, 10), end_date: iso(0).slice(0, 10), status: 'preparation', priority: 'low', tags: [], progress: 0, created_at: iso(0), updated_at: iso(0) }]), sha: 'shap' }) }
+        if (path === 'data/projects.json') return { ok: true, status: 200, json: async () => ({ content: b64([{ id: 'pZ', name: 'stub', parent_id: null, sort_order: 0, start_date: iso(0).slice(0, 10), end_date: iso(0).slice(0, 10), status: 'preparation', priority: 'low', tags: [], created_at: iso(0), updated_at: iso(0) }]), sha: 'shap' }) }
         return { ok: true, status: 200, json: async () => ({ content: b64([]), sha: 'sha0' }) }
       }
       return { ok: true, status: 200, json: async () => ({ content: { sha: 'sha2' } }) }
@@ -86,7 +86,7 @@ describe('跨裝置同步：下載合併刷新同 ID 狀態（B 裝置視角）'
       const path = String(url).split('/contents/')[1]?.split('?')[0] ?? ''
       if ((opts.method ?? 'GET') === 'GET') {
         if (path === 'data/routines.json') return { ok: true, status: 200, json: async () => ({ content: b64([cloudR]), sha: 'sha1' }) }
-        if (path === 'data/projects.json') return { ok: true, status: 200, json: async () => ({ content: b64([{ id: 'pZ', name: 'stub', parent_id: null, sort_order: 0, start_date: iso(0).slice(0, 10), end_date: iso(0).slice(0, 10), status: 'preparation', priority: 'low', tags: [], progress: 0, created_at: iso(0), updated_at: iso(0) }]), sha: 'shap' }) }
+        if (path === 'data/projects.json') return { ok: true, status: 200, json: async () => ({ content: b64([{ id: 'pZ', name: 'stub', parent_id: null, sort_order: 0, start_date: iso(0).slice(0, 10), end_date: iso(0).slice(0, 10), status: 'preparation', priority: 'low', tags: [], created_at: iso(0), updated_at: iso(0) }]), sha: 'shap' }) }
         return { ok: true, status: 200, json: async () => ({ content: b64([]), sha: 'sha0' }) }
       }
       return { ok: true, status: 200, json: async () => ({ content: { sha: 'sha2' } }) }

@@ -61,7 +61,7 @@ export function sortByStartDate(list: Project[]): Project[] {
 /**
  * 匯入核心：全部發新 ID、parent_id 依映射重掛、
  * 日期依 (today − anchor_start) 整體偏移（相對工期不變）、
- * 狀態重置 preparation／進度歸零（使用者確認 20260831）。
+ * 狀態重置 preparation（使用者確認 20260831）。
  */
 export function remapAndShift(t: ProjectTemplate, today: Date = new Date()): Project[] {
   const offset = daysBetween(t.anchor_start, today)
@@ -84,7 +84,6 @@ export function remapAndShift(t: ProjectTemplate, today: Date = new Date()): Pro
     actual_start_date: shift(p.actual_start_date),
     actual_end_date: shift(p.actual_end_date),
     status: 'preparation',
-    progress: 0,
     created_at: now,
     updated_at: now,
   }))
@@ -115,17 +114,17 @@ export function buildWordHtml(root: Project, subtree: Project[]): string {
   const rows = sortByStartDate(subtree).map(p => {
     const indent = p.id === root.id ? '<b>' : '　'.repeat(depthOf(p.id))
     const close = p.id === root.id ? '</b>' : ''
-    return `<tr><td>${indent}${esc(p.name)}${close}</td><td>${p.start_date}</td><td>${p.end_date}</td><td>${p.progress}%</td><td>${prioLabel[p.priority] || p.priority}</td><td>${statusLabel[p.status] || p.status}</td></tr>`
+    return `<tr><td>${indent}${esc(p.name)}${close}</td><td>${p.start_date}</td><td>${p.end_date}</td><td>${prioLabel[p.priority] || p.priority}</td><td>${statusLabel[p.status] || p.status}</td></tr>`
   }).join('\n      ')
   return `\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
 <head><meta charset="utf-8"><title>${esc(root.name)}</title></head>
 <body style="font-family:'Microsoft JhengHei','PingFang TC',sans-serif">
   <h1>${esc(root.name)}</h1>
-  <p>期間：${root.start_date} ～ ${root.end_date}　優先級：${prioLabel[root.priority] || root.priority}　進度：${root.progress}%</p>
+  <p>期間：${root.start_date} ～ ${root.end_date}　優先級：${prioLabel[root.priority] || root.priority}</p>
   ${root.description ? `<p>${esc(root.description)}</p>` : ''}
   ${root.tags.length ? `<p>標籤：${root.tags.map(t => `#${esc(t)}`).join('  ')}</p>` : ''}
   <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse">
-    <tr><th>專案</th><th>開始</th><th>結束</th><th>進度</th><th>優先級</th><th>狀態</th></tr>
+    <tr><th>專案</th><th>開始</th><th>結束</th><th>優先級</th><th>狀態</th></tr>
       ${rows}
   </table>
 </body></html>`

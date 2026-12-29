@@ -5,7 +5,7 @@ import type { Project } from '@/types/project'
 const P = (o: Partial<Project>): Project => ({
   id: 'p1', name: 'n', description: '', parent_id: null, sort_order: 0,
   start_date: '2026-01-01', end_date: '2026-01-31', status: 'preparation',
-  priority: 'medium', tags: [], progress: 0, created_at: '', updated_at: '', ...o,
+  priority: 'medium', tags: [], created_at: '', updated_at: '', ...o,
 })
 const tree: Project[] = [
   P({ id: 'root', name: '年度採購', start_date: '2026-03-01', end_date: '2026-03-31' }),
@@ -50,7 +50,6 @@ describe('remapAndShift', () => {
     expect(root.start_date).toBe('2027-08-31')
     expect(c1.end_date).toBe('2027-09-09') // 03-10 + 548
     expect(root.status).toBe('preparation')
-    expect(root.progress).toBe(0)
     // ID 全不重複
     expect(ids.size).toBe(3)
   })

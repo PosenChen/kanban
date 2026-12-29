@@ -41,7 +41,7 @@ export function buildSyncPlan(files: FilePlan[]): SyncPlan {
 /**
  * 跨裝置狀態合併純函式：同 ID 以 `updated_at` 新者勝出（last-write-wins）。
  * 修補「下載只補新 ID、舊項永不更新」——待辦 completed、流水帳 completed_date、
- * 專案 status/progress 等狀態欄位必須隨載入刷新，否则多裝置勾選狀態各說各話。
+ * 專案 status 等狀態欄位必須隨載入刷新，否則多裝置勾選狀態各說各話。
  * - 僅雲端有 → 加入
  * - 兩邊都有 → remote.updated_at 較新則以 remote 覆蓋本地
  * - 缺 updated_at 者視為最舊（不覆蓋有時間戳的對方）

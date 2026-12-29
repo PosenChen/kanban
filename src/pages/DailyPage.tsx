@@ -349,7 +349,6 @@ function DailyPage() {
             status: 'preparation',
             priority: 'medium',
             tags: [],
-            progress: 0,
           })
           navigate('/gantt')
         }}

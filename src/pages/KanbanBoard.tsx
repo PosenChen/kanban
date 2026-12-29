@@ -23,8 +23,6 @@ function ProjectCard({ project, onEdit }: { project: Project; onEdit: (id: strin
     return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
   })()
 
-  const progressPercent = Math.min(Math.max(project.progress, 0), 100)
-
   return (
     <div
       className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-3 mb-2 cursor-pointer hover:shadow-md hover:border-blue-300 transition-all group"
@@ -37,14 +35,6 @@ function ProjectCard({ project, onEdit }: { project: Project; onEdit: (id: strin
       <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium mb-2 ${priorityConfig.color}`}>
         {priorityConfig.label}
       </span>
-      
-      {/* Progress bar */}
-      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mb-2">
-        <div
-          className="bg-blue-500 h-1.5 rounded-full transition-all"
-          style={{ width: `${progressPercent}%` }}
-        />
-      </div>
       
       {/* Dates and status */}
       <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">

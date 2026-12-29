@@ -25,7 +25,6 @@ export interface Project {
   status: ProjectStatus
   priority: ProjectPriority
   tags: string[]
-  progress: number // 0-100
   created_at: string // ISO-8601
   updated_at: string // ISO-8601
   actual_start_date?: string

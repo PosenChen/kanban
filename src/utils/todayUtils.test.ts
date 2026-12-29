@@ -21,7 +21,7 @@ const mkRoutine = (id: string, over: Partial<Routine> = {}): Routine => ({
 const mkProject = (id: string, over: Partial<Project> = {}): Project => ({
   id, name: id, description: '', parent_id: null, sort_order: 0,
   start_date: '2026-12-01', end_date: '2026-12-31', status: 'in_progress',
-  priority: 'medium', tags: [], progress: 0, created_at: NOW, updated_at: NOW, ...over,
+  priority: 'medium', tags: [], created_at: NOW, updated_at: NOW, ...over,
 })
 
 const mkMilestone = (id: string, over: Partial<Milestone> = {}): Milestone => ({

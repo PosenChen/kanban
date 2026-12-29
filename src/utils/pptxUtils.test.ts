@@ -8,15 +8,15 @@ import type { Project } from '@/types/project'
 const P = (o: Partial<Project>): Project => ({
   id: 'p1', name: 'n', description: '', parent_id: null, sort_order: 0,
   start_date: '2026-01-01', end_date: '2026-01-31', status: 'preparation',
-  priority: 'medium', tags: [], progress: 0, created_at: '', updated_at: '', ...o,
+  priority: 'medium', tags: [], created_at: '', updated_at: '', ...o,
 })
 
 const tree: Project[] = [
-  P({ id: 'r', name: '年度採購', start_date: '2026-03-01', end_date: '2026-03-31', status: 'in_progress', progress: 60 }),
-  P({ id: 'c1', parent_id: 'r', name: '發包', start_date: '2026-03-05', end_date: '2026-03-10', status: 'completed', progress: 100 }),
-  P({ id: 'c2', parent_id: 'c1', name: '核可', start_date: '2026-03-08', end_date: '2026-03-09', status: 'in_progress', progress: 50 }),
-  P({ id: 'c3', parent_id: 'r', name: '比價', start_date: '2026-03-02', end_date: '2026-03-28', status: 'waiting', progress: 20 }),
-  P({ id: 'c4', parent_id: 'r', name: '驗收', start_date: '2026-03-20', end_date: '2026-03-25', status: 'preparation', progress: 0 }),
+  P({ id: 'r', name: '年度採購', start_date: '2026-03-01', end_date: '2026-03-31', status: 'in_progress' }),
+  P({ id: 'c1', parent_id: 'r', name: '發包', start_date: '2026-03-05', end_date: '2026-03-10', status: 'completed' }),
+  P({ id: 'c2', parent_id: 'c1', name: '核可', start_date: '2026-03-08', end_date: '2026-03-09', status: 'in_progress' }),
+  P({ id: 'c3', parent_id: 'r', name: '比價', start_date: '2026-03-02', end_date: '2026-03-28', status: 'waiting' }),
+  P({ id: 'c4', parent_id: 'r', name: '驗收', start_date: '2026-03-20', end_date: '2026-03-25', status: 'preparation' }),
 ]
 
 describe('buildReportModel', () => {
@@ -27,7 +27,7 @@ describe('buildReportModel', () => {
 
   it('統計：各狀態計數與平均進度', () => {
     const m = buildReportModel(tree[0], tree, new Date(2026, 11, 28))
-    expect(m.stats).toEqual({ total: 5, completed: 1, inProgress: 2, waiting: 1, preparation: 1, avgProgress: 46 })
+    expect(m.stats).toEqual({ total: 5, completed: 1, inProgress: 2, waiting: 1, preparation: 1 })
   })
 
   it('期間與產生日期標籤', () => {

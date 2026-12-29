@@ -38,7 +38,7 @@ describe('store archive flow', () => {
     const now = new Date().toISOString()
     const mk = (id: string, parent: string | null, status: string, s: string, e: string) =>
       ({ id, name: id, description: '', parent_id: parent, sort_order: 0, start_date: s, end_date: e,
-         status, priority: 'medium', tags: [], progress: status === 'completed' ? 100 : 0,
+         status, priority: 'medium', tags: [],
          created_at: now, updated_at: now })
 
     localStorage.setItem('kanban_projects', JSON.stringify([

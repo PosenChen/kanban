@@ -59,7 +59,6 @@ function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStar
       status,
       priority,
       tags,
-      progress: editProject?.progress ?? 0,
     })
   }
 
@@ -159,22 +158,6 @@ function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStar
                 <option value="low">低</option>
               </select>
             </div>
-          </div>
-
-          {/* Progress */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
-              進度 {editProject ? `${editProject.progress}%` : '0%'}
-            </label>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={editProject?.progress ?? 0}
-              onChange={e => {}}
-              disabled={!!editProject}
-              className="w-full"
-            />
           </div>
 
           {/* Tags */}

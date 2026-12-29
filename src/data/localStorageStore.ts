@@ -1057,7 +1057,7 @@ export const projectStore = {
 
   // 📥 手動從 GitHub 讀取資料
   // ⚠️ 跨裝置同步核心：同 ID 必須以 updated_at 較新者刷新（mergeById），
-  // 否則其他裝置的勾選/進度/狀態永遠進不來（舊 bug：只補新 ID、舊項永不更新）。
+  // 否則其他裝置的勾選/狀態永遠進不來（舊 bug：只補新 ID、舊項永不更新）。
   async loadFromGitHub(token: string): Promise<Project[]> {
     const projects = await readGitHub(token)
     const loadedMilestones = await readMilestonesGitHub(token)

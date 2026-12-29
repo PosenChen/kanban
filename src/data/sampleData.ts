@@ -10,7 +10,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     status: 'preparation',
     priority: 'high',
     tags: ['採購', '行政', '學校'],
-    progress: 10,
   },
   {
     name: '招標準備',
@@ -21,7 +20,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     status: 'in_progress',
     priority: 'high',
     tags: ['採購', '招標'],
-    progress: 30,
   },
   {
     name: '契約書撰寫',
@@ -32,7 +30,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     status: 'completed',
     priority: 'medium',
     tags: ['採購', '法務'],
-    progress: 100,
   },
   {
     name: '底價訂定',
@@ -43,7 +40,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     status: 'in_progress',
     priority: 'high',
     tags: ['採購', '財務'],
-    progress: 50,
   },
   {
     name: 'TOEIC 備考',
@@ -54,7 +50,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     status: 'in_progress',
     priority: 'high',
     tags: ['考試', '學校'],
-    progress: 45,
   },
   {
     name: '博士班申請準備',
@@ -65,7 +60,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     status: 'preparation',
     priority: 'medium',
     tags: ['學校', '申請'],
-    progress: 0,
   },
   {
     name: '程式交易系統開發',
@@ -76,7 +70,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     status: 'in_progress',
     priority: 'medium',
     tags: ['開發', '投資', '程式'],
-    progress: 15,
   },
   {
     name: '經濟學知識短影片',
@@ -87,7 +80,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     status: 'preparation',
     priority: 'low',
     tags: ['教學', '影片', '經濟'],
-    progress: 5,
   },
 ]
 

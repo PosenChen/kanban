@@ -61,17 +61,6 @@ function ProjectCard({ project, onClick, onDelete }: ProjectCardProps) {
           </svg>
         </button>
       </div>
-
-      {/* Progress bar */}
-      <div className="mt-2 bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
-        <div
-          className={`h-1.5 rounded-full transition-all ${
-            project.status === 'completed' ? 'bg-green-500' :
-            project.status === 'in_progress' ? 'bg-blue-500' : 'bg-orange-400'
-          }`}
-          style={{ width: `${project.progress}%` }}
-        />
-      </div>
     </div>
   )
 }

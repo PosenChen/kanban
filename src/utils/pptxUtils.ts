@@ -33,7 +33,6 @@ export interface ReportRow {
   start: string
   end: string
   status: ProjectStatus
-  progress: number
   priority: ProjectPriority
 }
 
@@ -48,7 +47,6 @@ export interface ReportStats {
   inProgress: number
   waiting: number
   preparation: number
-  avgProgress: number
 }
 
 export interface ReportModel {
@@ -88,7 +86,6 @@ export function buildReportModel(root: Project, subtree: Project[], now: Date = 
     start: p.start_date,
     end: p.end_date,
     status: p.status,
-    progress: p.progress,
     priority: p.priority,
   }))
   const total = subtree.length
@@ -96,7 +93,6 @@ export function buildReportModel(root: Project, subtree: Project[], now: Date = 
   const inProgress = subtree.filter(p => p.status === 'in_progress').length
   const waiting = subtree.filter(p => p.status === 'waiting').length
   const preparation = subtree.filter(p => p.status === 'preparation').length
-  const avgProgress = total > 0 ? Math.round(subtree.reduce((s, p) => s + p.progress, 0) / total) : 0
   const completedItems: CompletedItem[] = sorted
     .filter(p => p.status === 'completed')
     .map(p => ({ name: '　'.repeat(depthOf(p.id, subtree)) + p.name, end: p.end_date }))
@@ -106,7 +102,7 @@ export function buildReportModel(root: Project, subtree: Project[], now: Date = 
     subtitle: '專案進度報告',
     periodLabel: `${root.start_date} ～ ${root.end_date}`,
     generatedLabel: dateToStr(now),
-    stats: { total, completed, inProgress, waiting, preparation, avgProgress },
+    stats: { total, completed, inProgress, waiting, preparation },
     rows,
     rowChunks: chunk(rows, ROWS_PER_SLIDE),
     completedItems,
@@ -139,7 +135,7 @@ export async function renderReportPptx(model: ReportModel): Promise<Blob> {
     { text: `報告產生日期：${model.generatedLabel}`, options: {} },
   ], { x: 0.8, y: 4.5, w: 11.7, h: 1.0, fontSize: 15, color: 'CBD5E1', fontFace: FONT, lineSpacingMultiple: 1.4 })
   cover.addText(
-    `共 ${stats.total} 個專案　·　已完成 ${stats.completed}　·　進行中 ${stats.inProgress}　·　平均進度 ${stats.avgProgress}%`,
+    `共 ${stats.total} 個專案　·　已完成 ${stats.completed}　·　進行中 ${stats.inProgress}`,
     { x: 0.8, y: 6.7, w: 11.7, h: 0.4, fontSize: 13, color: LIGHT_GRAY, fontFace: FONT },
   )
 
@@ -156,9 +152,8 @@ export async function renderReportPptx(model: ReportModel): Promise<Blob> {
     { label: '進行中', value: String(stats.inProgress), color: STATUS_PPT_COLOR.in_progress },
     { label: '等待中', value: String(stats.waiting), color: STATUS_PPT_COLOR.waiting },
     { label: '準備中', value: String(stats.preparation), color: STATUS_PPT_COLOR.preparation },
-    { label: '平均進度', value: `${stats.avgProgress}%`, color: 'FFFFFF', highlight: true },
   ]
-  const CW = 1.93, GAP = 0.15, CX0 = 0.6, CY = 2.1, CH = 1.9
+  const CW = 2.346, GAP = 0.15, CX0 = 0.6, CY = 2.1, CH = 1.9
   cards.forEach((c, i) => {
     const x = CX0 + i * (CW + GAP)
     summary.addShape(pptx.ShapeType.roundRect, {
@@ -172,13 +167,7 @@ export async function renderReportPptx(model: ReportModel): Promise<Blob> {
     ], { x: x + 0.05, y: CY + 0.15, w: CW - 0.1, h: CH - 0.3, align: 'center', valign: 'middle', fontFace: FONT, lineSpacingMultiple: 1.3 })
   })
 
-  // 平均進度條
-  summary.addText('整體平均進度', { x: 0.6, y: 4.55, w: 4, h: 0.4, fontSize: 14, bold: true, color: INK, fontFace: FONT })
-  summary.addShape(pptx.ShapeType.roundRect, { x: 0.6, y: 5.05, w: 12.13, h: 0.34, rectRadius: 0.17, fill: { color: 'E2E8F0' }, line: { type: 'none' } })
-  const pw = Math.max(0.34, Math.min(12.13, 12.13 * stats.avgProgress / 100))
-  summary.addShape(pptx.ShapeType.roundRect, { x: 0.6, y: 5.05, w: pw, h: 0.34, rectRadius: 0.17, fill: { color: ACCENT }, line: { type: 'none' } })
-  summary.addText(`${stats.avgProgress}%`, { x: 0.7 + pw, y: 4.98, w: 1.2, h: 0.48, fontSize: 14, bold: true, color: ACCENT, fontFace: FONT })
-  summary.addText(`已完成 ${stats.completed}／${stats.total} 個專案`, { x: 0.6, y: 5.7, w: 12, h: 0.4, fontSize: 12, color: GRAY, fontFace: FONT })
+  summary.addText(`已完成 ${stats.completed}／${stats.total} 個專案`, { x: 0.6, y: 4.55, w: 12, h: 0.4, fontSize: 13, color: GRAY, fontFace: FONT })
   summary.slideNumber = { x: 12.55, y: 7.02, w: 0.55, h: 0.35, fontSize: 10, color: LIGHT_GRAY, fontFace: FONT, align: 'right' }
 
   // ── 已完成項目（向長官報告「做了哪些事」）──
@@ -213,7 +202,7 @@ export async function renderReportPptx(model: ReportModel): Promise<Blob> {
     })
     s.addText('依開始日期排序', { x: 9.0, y: 0.72, w: 3.7, h: 0.4, fontSize: 12, color: LIGHT_GRAY, fontFace: FONT, align: 'right' })
 
-    const header = ['專案', '開始', '結束', '狀態', '進度', '優先級'].map((t, i) => ({
+    const header = ['專案', '開始', '結束', '狀態', '優先級'].map((t, i) => ({
       text: t,
       options: { fill: { color: NAVY }, color: 'FFFFFF', bold: true, align: (i === 0 ? 'left' : 'center') as 'left' | 'center', fontSize: 13 },
     }))
@@ -228,13 +217,12 @@ export async function renderReportPptx(model: ReportModel): Promise<Blob> {
         cell(r.start),
         cell(r.end),
         cell(STATUS_CONFIG[r.status].label, { color: STATUS_PPT_COLOR[r.status], bold: true }),
-        cell(`${r.progress}%`),
         cell(PRIORITY_CONFIG[r.priority].label),
       ]
     })
     s.addTable([header, ...body], {
       x: 0.5, y: 1.55, w: 12.33,
-      colW: [5.53, 1.7, 1.7, 1.3, 1.1, 1.0],
+      colW: [6.13, 1.7, 1.7, 1.5, 1.3],
       border: { type: 'solid', pt: 0.5, color: CARD_BORDER },
       fontFace: FONT,
       rowH: 0.34,

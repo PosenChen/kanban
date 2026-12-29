@@ -28,7 +28,7 @@ const now = '2026-09-02T00:00:00.000Z'
 const mk = (id: string, parent: string | null, sort: number) =>
   ({ id, name: id, description: '', parent_id: parent, sort_order: sort,
     start_date: '2026-09-01', end_date: '2026-09-30',
-    status: 'in_progress', priority: 'medium', tags: [], progress: 0,
+    status: 'in_progress', priority: 'medium', tags: [],
     created_at: now, updated_at: now })
 
 const sortedIds = <T extends { sort_order?: number; id: string }>(l: T[]) =>
