@@ -24,11 +24,11 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | **Gantt Chart View** | Frozen sidebar + scrollable SVG timeline (left/right row-locked alignment), parent/child project expand/collapse, milestone diamonds ◆, today highlight, stable random color per activity row |
 | **Gantt Drag Editing** | Drag bars to move dates, edge handles to resize length; ghost preview, day-snap, click/drag safely distinguished |
 | **Priority Saturation Scale** | Bars are **always** colored by priority saturation 100/72/45 (always on since 20260905, the old toggle was removed), legend always visible; light mode auto-clamps brightness to keep white text readable |
-| **Kanban View** | Four columns (Preparing / Waiting / In Progress / Done); project cards show priority badge, progress bar, days remaining |
+| **Kanban View** | Four columns (Preparing / Waiting / In Progress / Done); project cards show priority badge, days remaining |
 | **Calendar View** | View a day's projects and activities; single stacked column on mobile, three side-by-side columns (Todos / Projects / Activities) on desktop (≥768px) |
-| **Project Detail Page** | Sub-project management, progress tracking, actual-dates marking; **export menu**: JSON project template (with subtree) / Word document (.doc) / **PowerPoint deck (.pptx)** — cover + summary stat cards + completed items + detail table, all sorted by start date; ready-made for management reporting |
+| **Project Detail Page** | Sub-project management, actual-dates marking; **export menu**: JSON project template (with subtree) / Word document (.doc) / **PowerPoint deck (.pptx)** — cover + summary stat cards + completed items + detail table, all sorted by start date; ready-made for management reporting |
 | **Routines (流水帳)** | 📒 routine popup on the overview page: triggered by **weekday / day-of-month / tag** (OR within a dimension, OR across dimensions, all-empty = never shown), daily check-off (auto-expires the next day), CRUD + GitHub sync (`routines.json`) |
-| **Project Template Import** | Export a template JSON with the full subtree (`anchor_start` records the workflow start); import auto-detects the template → new IDs, re-parented, dates **re-anchored to today**, status reset to Preparing / progress zeroed, additive (not overwriting) (one-click reuse for annual recurring projects) |
+| **Project Template Import** | Export a template JSON with the full subtree (`anchor_start` records the workflow start); import auto-detects the template → new IDs, re-parented, dates **re-anchored to today**, status reset to Preparing, additive (not overwriting) (one-click reuse for annual recurring projects) |
 | **Activity Management** | Add/edit/delete activities, supports **multi-day ranges** (same name + adjacent dates auto-merge), tag filtering, shown as Gantt bars |
 | **Todos** | Name / priority / description / **due date**, CRUD, completion marking (**auto-stamped `completed_date`**), ▲▼ reorder + drag; Gantt sidebar date badges (overdue red / today orange / date gray); today dashboard aggregates overdue / due-today / done-today |
 | **Auto-Archiving (Archive)** | Overdue-completed project groups / activities / todos auto-retire (default 14 days, adjustable via `kanban_archive_days` in Settings); overview filters all of them; `/archive` groups by month, one-click restore (projects re-attach their ancestor chain) or confirmed permanent delete, **never auto-deletes data** |
@@ -205,7 +205,7 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **GitHub API**: after entering a Personal Access Token in Settings, cloud sync can be enabled
   - Manual download: pull the latest data from `PosenChen/kanban-data` (enabled when `kanban_storage_source = "github"`)
   - Auto-upload: after a change, auto-syncs to GitHub on a 3s debounce
-  - Auto-download-merge: on open / refocus / visibilitychange, auto-pulls (throttled 30s); the seven data kinds merge via `mergeById()` — same ID resolves to the newer `updated_at` (ties keep local), so another device's todo check / routine tick / project progress refresh across devices
+  - Auto-download-merge: on open / refocus / visibilitychange, auto-pulls (throttled 30s); the seven data kinds merge via `mergeById()` — same ID resolves to the newer `updated_at` (ties keep local), so another device's todo check / routine tick / project status refresh across devices
   - Seven data files: `data/projects.json`, `data/milestones.json`, `data/todos.json`, `data/routines.json`, `data/ledger.json`, `data/memos.json`, `data/topics.json`
 - **Auto-migration on load**: the old `date` field auto-converts to `start_date`/`end_date`; missing or duplicate `sort_order` auto-resequences to contiguous values
 - **Auto-archiving**: on load, `autoArchive()` runs — objects completed and overdue by ≥ `kanban_archive_days` (default 14 days) get an `archived_at` mark retiring them to the archive; projects use a **group rule** (parent and all descendants completed, measured by the latest end date) — only marked, never deleted
@@ -228,7 +228,6 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 | status | ProjectStatus | status: preparing / waiting / in_progress / completed |
 | priority | ProjectPriority | priority: high / medium / low |
 | tags | string[] | tag array |
-| progress | number | progress 0–100 |
 | archived_at? | string | archive date (YYYY-MM-DD); undefined = still in overview |
 | created_at / updated_at | string | ISO-8601 timestamps |
 
@@ -466,6 +465,13 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **PowerPoint deck (.pptx)**: the project-detail export menu gains "📊 PowerPoint"; `pptxUtils` renders a four-part report: cover (project name + period + generated date) → executive summary (six stat cards + overall progress bar) → completed items (✓ completion date, newest first — directly answers "what got done") → detail table (start-date sorted, status-colored, depth-indented hierarchy preserved, auto-paginated)
 - **Dependency**: `pptxgenjs` 4.0.1 (dynamic import; repo keeps `codeSplitting: false` single-file deploy — measured main bundle 782KB / gzip 239KB)
 - Engineering: `pptxUtils.test.ts` (7 tests: model sorting/stats/pagination + real-file PK magic check), `exportUtils.test.ts` (+5 sorting tests) — **137 tests passing** overall
+
+### 🗓️ 2026-12-29 — Remove project `progress` field
+
+- **Why**: after months of real use the user found the `progress` attribute rarely filled and practically useless — removed to simplify the data model and forms
+- **Scope**: `Project.progress` type field; progress bars on kanban/project cards; progress slider on the detail page; progress field in the project form; Word table progress column; PPT deck's "average progress" stat card, overall progress bar and detail-table progress column (stat cards 6→5, table columns 6→5); template import no longer zeroes progress
+- **Zero migration**: leftover `progress` in old data (LocalStorage / cloud JSON) is harmless — spread-based CRUD passes it through, nothing reads it; new data no longer writes it
+- Engineering: 8 test files' fixtures updated in sync (test count unchanged, **137 passing**)
 
 ---
 
