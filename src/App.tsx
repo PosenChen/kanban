@@ -11,6 +11,7 @@ import TopicsPage from './pages/TopicsPage'
 import SettingsPage from './pages/SettingsPage'
 import KanbanBoard from './pages/KanbanBoard'
 import ThemeToggle from './components/ThemeToggle'
+import StyleToggle from './components/StyleToggle'
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
         <Route path="/settings" element={<SettingsPage />} />
       </Routes>
       <ThemeToggle />
+      <StyleToggle />
     </HashRouter>
   )
 }

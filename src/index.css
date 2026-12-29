@@ -2,3 +2,77 @@
 
 /* Class-based dark mode: .dark on <html> activates every dark: utility */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* ═══════════════════════════════════════════════════════════════════
+   UI 風格層：data-style="paper"（紙墨編輯風）on <html>
+   Tailwind v4 把每個 utility 编译成 CSS 變數，因此這裡重新對映调色盤，
+   零元件改動即可全站换肤。Classic（無属性）完全不受影响。
+   狀態色紅線：黃/橘/綠/teal/amber 語義不动；blue 家族內移為墨藍
+   （進行中仍是「藍」）；中性色轉暖紙/墨。與 light/dark 主题正交：
+   paper+light＝日读紙，paper+dark＝夜读紙。
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-style="paper"] {
+  /* 暖紙中性色階（light）：gray-50 頁底 → gray-900 墨色文字 */
+  --color-white: #fffdf8;
+  --color-black: #16130e;
+  --color-gray-50: #fbf8f2;
+  --color-gray-100: #f4efe3;
+  --color-gray-200: #e7dfcf;
+  --color-gray-300: #d5cab4;
+  --color-gray-400: #a29885;
+  --color-gray-500: #7f7666;
+  --color-gray-600: #625a4b;
+  --color-gray-700: #4f483c;
+  --color-gray-800: #38332a;
+  --color-gray-900: #26221a;
+  --color-gray-950: #191610;
+
+  /* 墨藍強調家族（取代電子藍；進行中狀態仍是藍系） */
+  --color-blue-50: #eef0f2;
+  --color-blue-100: #dfe4ea;
+  --color-blue-200: #c5ced9;
+  --color-blue-300: #9fb0c2;
+  --color-blue-400: #7189a3;
+  --color-blue-500: #3d5a80;
+  --color-blue-600: #33496a;
+  --color-blue-700: #2b3d59;
+  --color-blue-800: #253349;
+  --color-blue-900: #1f2a3c;
+  --color-blue-950: #161e2b;
+
+  /* 字体：襯線編輯感（webfont 由 styleMode.ts 注入；離線 fallback
+     Songti TC 為 macOS 系統明體） */
+  --font-sans: "Noto Serif TC", "Songti TC", "Noto Serif", serif;
+
+  /* 幾何：更方的圓角（編輯排版感） */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.3125rem;
+  --radius-xl: 0.4375rem;
+}
+
+/* 陰影壓平：只留一絲暖調投影（彈窗/下拉仍保有輕微浮起感） */
+html[data-style="paper"] .shadow-sm,
+html[data-style="paper"] .shadow-md,
+html[data-style="paper"] .shadow-lg,
+html[data-style="paper"] .shadow-xl {
+  --tw-shadow: 0 1px 2px 0 rgb(38 34 26 / 0.06);
+}
+
+/* 夜读紙：paper 風格 + dark 主题（暖深色紙、墨藍強調） */
+html[data-style="paper"].dark {
+  --color-gray-50: #f1ece0;
+  --color-gray-100: #e6e0d2;
+  --color-gray-200: #d4ccba;
+  --color-gray-300: #b3aa97;
+  --color-gray-400: #968d7b;
+  --color-gray-500: #7d7462;
+  --color-gray-600: #5d5647;
+  --color-gray-700: #453f33;
+  --color-gray-800: #2a251d;
+  --color-gray-900: #1c1913;
+  --color-gray-950: #131009;
+  --color-blue-300: #a9bdd3;
+  --color-blue-400: #8aa5c2;
+  --color-blue-950: #151d29;
+}

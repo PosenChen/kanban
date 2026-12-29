@@ -11,6 +11,10 @@
         if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark')
         }
+        // Apply saved UI style before first paint (no classic flash on reload)
+        if (localStorage.getItem('kanban_style') === 'paper') {
+          document.documentElement.setAttribute('data-style', 'paper')
+        }
       } catch (e) {}
     </script>
   </head>
