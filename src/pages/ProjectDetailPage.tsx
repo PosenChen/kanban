@@ -6,7 +6,8 @@ import { getRemainingDays, getDaysDiff, formatMonthDay } from '@/utils/dateUtils
 import ProjectForm from '@/components/ProjectForm'
 import ProjectCard from '@/components/ProjectCard'
 import { useState } from 'react'
-import { buildTemplate, collectSubtree, buildWordHtml, downloadBlob } from '@/utils/exportUtils'
+import { buildTemplate, collectSubtree, buildWordHtml, downloadBlob, downloadBlobFile } from '@/utils/exportUtils'
+import { buildReportModel, renderReportPptx } from '@/utils/pptxUtils'
 
 function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -18,6 +19,7 @@ function ProjectDetailPage() {
   const [showForm, setShowForm] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [showExportMenu, setShowExportMenu] = useState(false)
+  const [pptxGenerating, setPptxGenerating] = useState(false)
 
   const children = getByParent(id)
 
@@ -179,6 +181,27 @@ function ProjectDetailPage() {
                     className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
                     📄 Word 文件 (.doc)
+                  </button>
+                  <button
+                    disabled={pptxGenerating}
+                    onClick={async () => {
+                      if (pptxGenerating) return
+                      setPptxGenerating(true)
+                      try {
+                        const sub = collectSubtree(getAll(), id)
+                        const model = buildReportModel(project, sub, new Date())
+                        const blob = await renderReportPptx(model)
+                        downloadBlobFile(`${project.name}-進度報告.pptx`, blob)
+                        setShowExportMenu(false)
+                      } catch (e) {
+                        alert(`PPT 匯出失敗：${e instanceof Error ? e.message : String(e)}`)
+                      } finally {
+                        setPptxGenerating(false)
+                      }
+                    }}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-wait"
+                  >
+                    {pptxGenerating ? '⏳ 簡報產生中…' : '📊 PowerPoint 簡報 (.pptx)'}
                   </button>
                 </div>
               )}

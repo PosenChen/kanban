@@ -14,7 +14,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // Disable code splitting
+        // Disable code splitting（維持單檔輸出，相容 GitHub Pages 相對路徑部署；
+        // 代價：pptxgenjs 進主包，20261229 實測 782KB / gzip 239KB，可接受）
         codeSplitting: false,
       },
     },

@@ -142,3 +142,14 @@ export function downloadBlob(filename: string, content: string, mime: string): v
   a.click()
   URL.revokeObjectURL(url)
 }
+
+/** 直接下載既有 Blob（PPT 等二進位產物） */
+export function downloadBlobFile(filename: string, blob: Blob): void {
+  const safe = filename.replace(/[\\/:*?"<>|]/g, '_')
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = safe
+  a.click()
+  URL.revokeObjectURL(url)
+}
