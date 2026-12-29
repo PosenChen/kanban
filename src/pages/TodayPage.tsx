@@ -123,6 +123,9 @@ function TodayPage() {
           <Link to="/archive" className="px-2.5 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-blue-400 hover:text-blue-500 transition-colors" title="已退場項目的歷史檔案">
             🗂️ 檔案庫
           </Link>
+          <Link to="/retro" className="px-2.5 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-blue-400 hover:text-blue-500 transition-colors" title="覆盤：審視期間執行程度">
+            📋 覆盤
+          </Link>
           <Link to="/settings" className="px-2.5 py-1.5 text-sm rounded-lg border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-blue-400 hover:text-blue-500 transition-colors" title="設定與同步">
             ⚙️ 設定
           </Link>

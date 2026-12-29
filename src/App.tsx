@@ -1,6 +1,7 @@
 import { HashRouter, Routes, Route } from 'react-router-dom'
 import GanttPage from './pages/GanttPage'
 import TodayPage from './pages/TodayPage'
+import RetroPage from './pages/RetroPage'
 import ProjectDetailPage from './pages/ProjectDetailPage'
 import DailyPage from './pages/DailyPage'
 import ArchivePage from './pages/ArchivePage'
@@ -24,6 +25,7 @@ function App() {
         <Route path="/memo" element={<MemoPage />} />
         <Route path="/topics" element={<TopicsPage />} />
         <Route path="/archive" element={<ArchivePage />} />
+        <Route path="/retro" element={<RetroPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Routes>
       <ThemeToggle />
