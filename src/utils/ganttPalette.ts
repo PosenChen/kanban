@@ -1,7 +1,7 @@
 // ── Gantt 調色盤：純函式，style × theme 四組合 ──
 // GanttPage 的 SVG 使用硬編碼 hex（CSS 變數層管不到），此模組依
-// data-style（classic/paper）與 dark 回傳表面色。Classic 值锁定為
-// 原硬編碼 hex（回归測試保护 → classic 模式零视觉变化）；paper 值與
+// data-style（classic/paper）與 dark 回傳表面色。Classic 值鎖定為
+// 原硬編碼 hex（回歸測試保護 → classic 模式零視覺變化）；paper 值與
 // index.css 的 token 層對齊（暖紙中性色＋墨藍）。
 //
 // 語義紅線：狀態黃/橘/綠與里程碑紫在四組合皆相同；今日標記紅保留。
@@ -33,7 +33,7 @@ export interface GanttPalette {
   sidebarBorder: string
   /** 月份标签文字 */
   monthLabel: string
-  /** 里程碑（活動）列底色——紫系身份色，隨主题深淺 adaptation */
+  /** 里程碑（活動）列底色——紫系身份色，隨主題深淺 adaptation */
   milestoneRowBg: string
   /** 里程碑菱形描边（贴合列背景） */
   diamondStroke: string
@@ -68,7 +68,7 @@ const STATUS_PAPER_DARK: Record<string, string> = {
   in_progress: '#5B7EA6',
 }
 
-/** Classic light——锁定原硬編碼值（回归测试保护） */
+/** Classic light——鎖定原硬編碼值（回歸測試保護） */
 const CLASSIC_LIGHT: GanttPalette = {
   rowEven: '#ffffff',
   rowOdd: '#fafafa',
@@ -89,7 +89,7 @@ const CLASSIC_LIGHT: GanttPalette = {
   statusColors: STATUS_CLASSIC,
 }
 
-/** Classic dark——锁定原硬編碼值（回归测试保护） */
+/** Classic dark——鎖定原硬編碼值（回歸測試保護） */
 const CLASSIC_DARK: GanttPalette = {
   rowEven: '#1f2937',
   rowOdd: '#111827',
@@ -131,7 +131,7 @@ const PAPER_LIGHT: GanttPalette = {
   statusColors: STATUS_PAPER_LIGHT,
 }
 
-/** Paper dark——夜读紙（暖深紙＋亮墨藍） */
+/** Paper dark——夜讀紙（暖深紙＋亮墨藍） */
 const PAPER_DARK: GanttPalette = {
   rowEven: '#2a251d',
   rowOdd: '#1c1913',

@@ -5,11 +5,11 @@
 
 /* ═══════════════════════════════════════════════════════════════════
    UI 風格層：data-style="paper"（紙墨編輯風）on <html>
-   Tailwind v4 把每個 utility 编译成 CSS 變數，因此這裡重新對映调色盤，
-   零元件改動即可全站换肤。Classic（無属性）完全不受影响。
-   狀態色紅線：黃/橘/綠/teal/amber 語義不动；blue 家族內移為墨藍
-   （進行中仍是「藍」）；中性色轉暖紙/墨。與 light/dark 主题正交：
-   paper+light＝日读紙，paper+dark＝夜读紙。
+   Tailwind v4 把每個 utility 編譯成 CSS 變數，因此這裡重新對映調色盤，
+   零元件改動即可全站換膚。Classic（無屬性）完全不受影響。
+   狀態色紅線：黃/橘/綠/teal/amber 語義不動；blue 家族內移為墨藍
+   （進行中仍是「藍」）；中性色轉暖紙/墨。與 light/dark 主題正交：
+   paper+light＝日讀紙，paper+dark＝夜讀紙。
    ═══════════════════════════════════════════════════════════════════ */
 html[data-style="paper"] {
   /* 暖紙中性色階（light）：gray-50 頁底 → gray-900 墨色文字 */
@@ -62,7 +62,7 @@ html[data-style="paper"] .hover\:shadow-md:hover {
   --tw-shadow: 0 2px 4px -1px rgb(38 34 26 / 0.08);
 }
 
-/* 夜读紙：paper 風格 + dark 主题（暖深色紙、墨藍強調） */
+/* 夜讀紙：paper 風格 + dark 主題（暖深色紙、墨藍強調） */
 html[data-style="paper"].dark {
   --color-gray-50: #f1ece0;
   --color-gray-100: #e6e0d2;

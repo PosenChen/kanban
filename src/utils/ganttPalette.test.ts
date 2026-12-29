@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { ganttPalette } from './ganttPalette'
 
 // 紅線測試：狀態語義色（黃/橘/綠/紫）與今日紅在四組合恒定；
-// classic 值锁定原硬編碼 hex（回归保护 → classic 零视觉变化）。
+// classic 值鎖定原硬編碼 hex（回歸保護 → classic 零視覺變化）。
 
 const COMBOS = [
   ['classic', false],
@@ -12,7 +12,7 @@ const COMBOS = [
 ] as const
 
 describe('ganttPalette', () => {
-  it('classic light 锁定原硬編碼值（回归保护）', () => {
+  it('classic light 鎖定原硬編碼值（回歸保護）', () => {
     const p = ganttPalette('classic', false)
     expect(p.rowEven).toBe('#ffffff')
     expect(p.rowOdd).toBe('#fafafa')
@@ -38,7 +38,7 @@ describe('ganttPalette', () => {
     })
   })
 
-  it('classic dark 锁定原硬編碼值（回归保护）', () => {
+  it('classic dark 鎖定原硬編碼值（回歸保護）', () => {
     const p = ganttPalette('classic', true)
     expect(p.rowEven).toBe('#1f2937')
     expect(p.rowOdd).toBe('#111827')
@@ -54,7 +54,7 @@ describe('ganttPalette', () => {
     expect(p.statusColors.in_progress).toBe('#3B82F6')
   })
 
-  it('paper 兩組合與 classic 不同（换肤生效）', () => {
+  it('paper 兩組合與 classic 不同（換膚生效）', () => {
     const cl = ganttPalette('classic', false)
     const pl = ganttPalette('paper', false)
     const cd = ganttPalette('classic', true)

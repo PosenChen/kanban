@@ -113,7 +113,7 @@ function GanttPage() {
   const [theme] = useTheme()
   const dk = theme === 'dark'
   const [style] = useStyle()
-  // SVG 表面色調色盤：style × theme 四組合（classic 值锁定原硬編碼，回归测试保护）
+  // SVG 表面色調色盤：style × theme 四組合（classic 值鎖定原硬編碼，回歸測試保護）
   const pal = ganttPalette(style, dk)
   const navigate = useNavigate()
   const { projects, add, update, remove, moveProjectUp, moveProjectDown } = useProjects()
