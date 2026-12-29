@@ -58,3 +58,12 @@ describe('tagPresets', () => {
     expect(getTagPresets().project).toEqual(QUICK_TAGS)
   })
 })
+
+describe('ledgerNote 預設（20261229 備註快速候選）', () => {
+  it('預設為空陣列、set/get 可存取自訂備註', () => {
+    expect(getTagPresets().ledgerNote).toEqual([])
+    const p = getTagPresets()
+    setTagPresets({ ...p, ledgerNote: ['午餐', '交通費'] })
+    expect(getTagPresets().ledgerNote).toEqual(['午餐', '交通費'])
+  })
+})

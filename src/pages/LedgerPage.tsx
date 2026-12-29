@@ -4,7 +4,7 @@ import { projectStore } from '@/data/localStorageStore'
 import { LEDGER_KIND_LABELS, type LedgerEntry, type LedgerKind } from '@/types/project'
 import { dateToStr } from '@/utils/dateUtils'
 import { getTagPresets } from '@/utils/tagPresets'
-import { monthKeyOf, sumMonth, categoryBreakdown, round2 } from '@/utils/ledgerUtils'
+import { monthKeyOf, sumMonth, categoryBreakdown, round2, topNoteSuggestions, mergeNoteSuggestions } from '@/utils/ledgerUtils'
 
 const fmt = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 
@@ -20,6 +20,12 @@ function LedgerPage() {
   const [note, setNote] = useState('')
   // 記帳快速類別：讀取設定頁可編輯的預設（切換頁面會重載，改完即生效）
   const [ledgerCats] = useState<string[]>(() => getTagPresets().ledger)
+  // 備註快速候選：手動預設（設定頁可編輯）＋系統依歷史使用自動彙整（20261229）
+  const [ledgerNotePresets] = useState<string[]>(() => getTagPresets().ledgerNote)
+  const noteSuggestions = useMemo(
+    () => mergeNoteSuggestions(ledgerNotePresets, topNoteSuggestions(entries, 8), 10),
+    [ledgerNotePresets, entries],
+  )
 
   useEffect(() => {
     const h = (e: Event) => {
@@ -164,7 +170,19 @@ function LedgerPage() {
               ))}
             </div>
             <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">備註（選填）</label>
-            <input type="text" value={note} onChange={e => setNote(e.target.value)} className="w-full mb-4 px-2 py-1.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm text-gray-800 dark:text-gray-100" />
+            <input type="text" value={note} onChange={e => setNote(e.target.value)} className="w-full mb-2 px-2 py-1.5 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-sm text-gray-800 dark:text-gray-100" />
+            {noteSuggestions.length > 0 && (
+              <div className="flex flex-wrap gap-1 mb-4">
+                {noteSuggestions.map(n => (
+                  <button key={n} type="button" onClick={() => setNote(n === note ? '' : n)} title={n === note ? '再點一次取消' : '帶入備註'}
+                    className={`px-2 py-0.5 text-xs rounded-full border transition-colors ${note === n
+                      ? 'bg-amber-500 text-white border-amber-500'
+                      : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-amber-400'}`}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex gap-2">
               <button onClick={() => setShowForm(false)} className="flex-1 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm text-gray-600 dark:text-gray-300">取消</button>
               <button onClick={save} className="flex-1 py-2 rounded-lg bg-teal-500 hover:bg-teal-600 text-white text-sm font-medium">存檔</button>

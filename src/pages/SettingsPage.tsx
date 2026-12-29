@@ -381,6 +381,9 @@ function SettingsPage() {
           <TagEditor label={TAG_PRESET_LABELS.ledger} tags={presets.ledger}
             accent="bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
             onAdd={t => addPresetTag('ledger', t)} onRemove={t => removePresetTag('ledger', t)} onReset={() => resetPreset('ledger')} />
+          <TagEditor label={TAG_PRESET_LABELS.ledgerNote} tags={presets.ledgerNote}
+            accent="bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+            onAdd={t => addPresetTag('ledgerNote', t)} onRemove={t => removePresetTag('ledgerNote', t)} onReset={() => resetPreset('ledgerNote')} />
           <TagEditor label={TAG_PRESET_LABELS.memo} tags={presets.memo}
             accent="bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
             onAdd={t => addPresetTag('memo', t)} onRemove={t => removePresetTag('memo', t)} onReset={() => resetPreset('memo')} />

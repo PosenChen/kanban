@@ -23,6 +23,43 @@ export function sumMonth(entries: LedgerEntry[], monthKey: string): MonthTotals 
 
 export interface CategoryTotal { category: string; total: number }
 
+/**
+ * 備註快速候選（20261229）：彙總所有紀錄的備註文字，依使用次數聚合；
+ * 同次數以最近使用日期優先（新→舊）。忽略空值／純空白。
+ */
+export function topNoteSuggestions(entries: LedgerEntry[], limit: number): string[] {
+  const stats = new Map<string, { count: number; lastDate: string }>()
+  for (const it of entries) {
+    const note = (it.note ?? '').trim()
+    if (!note) continue
+    const cur = stats.get(note)
+    if (cur) {
+      cur.count++
+      if (it.date > cur.lastDate) cur.lastDate = it.date
+    } else {
+      stats.set(note, { count: 1, lastDate: it.date })
+    }
+  }
+  return [...stats.entries()]
+    .sort((a, b) => b[1].count - a[1].count || b[1].lastDate.localeCompare(a[1].lastDate))
+    .slice(0, limit)
+    .map(([note]) => note)
+}
+
+/** 手動預設優先、自動建議補位；去重、總量受 limit 截斷 */
+export function mergeNoteSuggestions(manual: string[], auto: string[], limit: number): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const t of [...manual, ...auto]) {
+    const v = t.trim()
+    if (!v || seen.has(v)) continue
+    seen.add(v)
+    out.push(v)
+    if (out.length >= limit) break
+  }
+  return out
+}
+
 /** 指定月份的支出依類別統計，金額由大到小 */
 export function categoryBreakdown(entries: LedgerEntry[], monthKey: string): CategoryTotal[] {
   const map = new Map<string, number>()
