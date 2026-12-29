@@ -155,3 +155,94 @@ export function buildRetroReport(input: RetroInput): RetroReport {
     projectDetails,
   }
 }
+// ── Markdown 覆盤檔案組裝（交 Hermes agent 做深度檢討用）──
+
+const fmt = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+
+const STATE_LABEL: Record<ProjectDetail['state'], string> = { completed: '已完成', delayed: '延遲完成', open: '未完成' }
+const SEVERITY_MARK: Record<RetroObservation['severity'], string> = { good: '✅', warn: '⚠️', info: 'ℹ️' }
+
+/** 由報告模型＋原始資料組裝 Markdown 覆盤檔案；末尾附資料附錄與固定覆盤請求提示詞 */
+export function buildRetroMarkdown(report: RetroReport, raw: {
+  projects: Project[]; todos: Todo[]; milestones: Milestone[];
+  routines: Routine[]; topics: Topic[]; ledger: LedgerEntry[];
+}): string {
+  const { range, todos: ts, projects: ps, ledger: ls } = report
+  const net = round2(ls.income - ls.expense)
+  const lines: string[] = []
+
+  lines.push(`# 覆盤報告（${range.start} ～ ${range.end}）`, '')
+  lines.push(`> 產生日期：${report.generatedLabel}｜資料來源：個人專案管理看板`, '')
+
+  // 總覽
+  lines.push('## 總覽', '')
+  lines.push('| 指標 | 數值 |')
+  lines.push('|---|---|')
+  lines.push(`| 待辦完成率 | ${ts.completionRate}%（${ts.completedInRange}/${ts.dueInRange}） |`)
+  lines.push(`| 準時完成率 | ${ts.onTimeRate}%（準時 ${ts.onTime}／延遲 ${ts.late}） |`)
+  lines.push(`| 專案完成 | ${ps.completedInRange} 件（準時 ${ps.onTime}・延遲 ${ps.delayed}${ps.avgDelayDays > 0 ? `・平均延遲 ${ps.avgDelayDays} 天` : ''}） |`)
+  lines.push(`| 逾期未結待辦 | ${ts.openOverdue} 項 |`)
+  lines.push(`| 期間淨額 | ${fmt(net)}（收入 ${fmt(ls.income)} − 支出 ${fmt(ls.expense)}，${ls.entries} 筆） |`)
+  lines.push(`| 活動／選題 | 活動 ${report.milestones.countInRange} 件・選題新增 ${report.topics.added}・交卷 ${report.topics.submitted} |`)
+  lines.push(`| 流水帳勾選 | ${report.routines.checkedInRange} 次（下限估計） |`, '')
+
+  // 待辦明細（分組）
+  lines.push('## 待辦執行', '')
+  const groups: { title: string; state: TodoDetailState; render: (d: TodoDetail) => string }[] = [
+    { title: '### ✅ 準時完成', state: 'ontime', render: d => `- ${d.name}（到期 ${d.due}・完成 ${d.completedOn}）` },
+    { title: '### ⏰ 延遲完成', state: 'late', render: d => `- ${d.name}（到期 ${d.due}・完成 ${d.completedOn}・延遲 ${getDaysDiff(d.due!, d.completedOn!)} 天）` },
+    { title: '### 🔴 逾期未結', state: 'open-overdue', render: d => `- ${d.name}（到期 ${d.due}・至今未結）` },
+    { title: '### ⬜ 尚未到期', state: 'open', render: d => `- ${d.name}（到期 ${d.due}）` },
+    { title: '### ✔ 無到期日完成', state: 'done-no-due', render: d => `- ${d.name}（完成 ${d.completedOn}）` },
+  ]
+  let anyTodo = false
+  for (const g of groups) {
+    const items = report.todoDetails.filter(d => d.state === g.state)
+    if (items.length === 0) continue
+    anyTodo = true
+    lines.push(g.title, '', ...items.map(g.render), '')
+  }
+  if (!anyTodo) lines.push('（期間內無待辦紀錄）', '')
+
+  // 專案明細
+  lines.push('## 專案執行', '')
+  if (report.projectDetails.length === 0) {
+    lines.push('（期間內無專案）', '')
+  } else {
+    lines.push('| 專案 | 計劃結束 | 實際結束 | 延遲 | 狀態 |')
+    lines.push('|---|---|---|---|---|')
+    for (const d of report.projectDetails) {
+      const delay = d.delayDays === null ? '—' : d.delayDays > 0 ? `+${d.delayDays}` : String(d.delayDays)
+      lines.push(`| ${d.name} | ${d.plannedEnd} | ${d.actualEnd ?? '—'} | ${delay} | ${STATE_LABEL[d.state]} |`)
+    }
+    lines.push('')
+  }
+
+  // 其他類別
+  lines.push('## 活動／選題／流水帳／記帳', '')
+  lines.push(`- 活動：${report.milestones.countInRange} 件（檔期與期間重疊）`)
+  lines.push(`- 選題庫：新增 ${report.topics.added}・交卷 ${report.topics.submitted}`)
+  lines.push(`- 流水帳：勾選 ${report.routines.checkedInRange} 次（系統僅記錄最後勾選日、無完整歷史——勾選次數為下限估計）`)
+  lines.push(`- 記帳：收入 ${fmt(ls.income)}・支出 ${fmt(ls.expense)}・淨額 ${fmt(net)}・${ls.entries} 筆`, '')
+
+  // 自動觀察
+  lines.push('## 自動觀察', '')
+  if (report.observations.length === 0) lines.push('（無）')
+  else for (const o of report.observations) lines.push(`- ${SEVERITY_MARK[o.severity]} ${o.text}`)
+  lines.push('')
+
+  // 資料附錄（供 Hermes 精算，不必再抓 GitHub）
+  lines.push('## 資料附錄', '')
+  lines.push('```json')
+  lines.push(JSON.stringify(raw, null, 2))
+  lines.push('```', '')
+
+  // 覆盤請求（固定提示詞）
+  lines.push('## 覆盤請求', '')
+  lines.push('以下提示詞連同本檔一起貼給 Hermes agent：')
+  lines.push('')
+  lines.push('> 請根據以上執行資料進行覆盤檢討：1) 評估期間內的計劃品質與排程合理性；2) 找出執行瓶頸（延遲、逾期、中斷的模式）；3) 提出下一期間 3–5 條具體可執行建議；4) 若資料不足以下結論，直接列出需要補充的資訊。')
+  lines.push('')
+
+  return lines.join('\n')
+}

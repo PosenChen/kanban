@@ -200,3 +200,68 @@ describe('buildRetroReport — 自動觀察（明文規則）', () => {
     expect(r.ledger.entries).toBe(0)
   })
 })
+// ── buildRetroMarkdown：匯出檔組裝（交 Hermes 覆盤用）──
+import { buildRetroMarkdown } from './retroUtils'
+
+const rawFixture = {
+  projects: mainProjects, todos: mainTodos,
+  milestones: [M({ id: 'm1', start_date: '2026-06-10', end_date: '2026-06-12' })],
+  routines: [R({ id: 'r1', completed_date: '2026-06-10' })],
+  topics: [TP({ id: 'tp1', added_date: '2026-06-02', status: 'done', done_date: '2026-06-12' })],
+  ledger: [L({ id: 'l1', date: '2026-06-03', kind: 'income', amount: 1000.5 }), L({ id: 'l2', date: '2026-06-04', kind: 'expense', amount: 200 })],
+}
+
+describe('buildRetroMarkdown', () => {
+  const md = buildRetroMarkdown(
+    buildRetroReport(baseInput({ ...rawFixture })),
+    rawFixture,
+  )
+
+  it('含期間標題、產生日期與總覽關鍵數字', () => {
+    expect(md).toContain('2026-06-01 ～ 2026-06-30')
+    expect(md).toContain('2026-06-15')
+    expect(md).toContain('75%')   // 完成率
+    expect(md).toContain('50%')   // 準時率
+    expect(md).toContain('800.5') // 淨額 1000.5 − 200
+  })
+
+  it('待辦明細分組：準時/延遲/逾期未結各自成節、含日期', () => {
+    expect(md).toContain('### ✅ 準時完成')
+    expect(md).toContain('### ⏰ 延遲完成')
+    expect(md).toContain('### 🔴 逾期未結')
+    expect(md).toContain('準時完成')
+    expect(md).toContain('2026-06-05')  // 到期日出現
+  })
+
+  it('專案明細表含計劃vs實際與延遲天數', () => {
+    expect(md).toContain('## 專案執行')
+    expect(md).toContain('延遲完工')
+    expect(md).toContain('+5')  // 延遲天數
+  })
+
+  it('自動觀察逐條列出、severity 前綴 ✅/⚠️/ℹ️', () => {
+    expect(md).toContain('## 自動觀察')
+    expect(md).toContain('⚠️')  // 主 fixture 有兩條 warn
+  })
+
+  it('檔尾含資料附錄（可解析 JSON）與固定覆盤請求提示詞', () => {
+    expect(md).toContain('## 資料附錄')
+    expect(md).toContain('## 覆盤請求')
+    expect(md).toContain('3–5 條具體可執行建議')
+    const jsonMatch = md.match(/## 資料附錄\n\n```json\n([\s\S]*?)\n```/)
+    expect(jsonMatch).not.toBeNull()
+    const parsed = JSON.parse(jsonMatch![1])
+    expect(parsed.todos).toHaveLength(7)
+    expect(parsed.projects).toHaveLength(6)
+  })
+
+  it('流水帳節標註「下限估計」限制', () => {
+    expect(md).toContain('下限估計')
+  })
+
+  it('空報告仍產出合法 Markdown 不拋錯', () => {
+    const empty = buildRetroMarkdown(buildRetroReport(baseInput()), { projects: [], todos: [], milestones: [], routines: [], topics: [], ledger: [] })
+    expect(empty).toContain('# 覆盤報告')
+    expect(empty).toContain('## 覆盤請求')
+  })
+})
