@@ -10,7 +10,7 @@
 | 📅 **专案启动** | 2026-08-22 |
 | 🔄 **最新版本** | 2026-12-29 |
 | 📦 **技术架构** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **单元测试** | Vitest（143 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、store 流程） |
+| 🧪 **单元测试** | Vitest（167 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、store 流程） |
 | 🐙 **原始码** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **资料备份仓库** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -40,6 +40,7 @@
 | **记帐（收支）** | `/ledger` 随手记收入／支出（日期／金额／类别／备注），月度收入・支出・净额卡＋支出分类占比条，快速类别选取，CRUD + 确认删除 + GitHub 同步（`ledger.json`） |
 | **备忘录** | `/memo` 随记便条（标题／内文／标签），关键字搜寻＋标签筛选＋📌 置顶，原生 `<details>` 折页，CRUD + GitHub 同步（`memos.json`） |
 | **选题库（每日一文）** | `/topics` 主题池 FIFO 轮流：「今日题」大卡自动举题（未交卷明日黏住同题），✍️ 领题 → ✅ 交卷、▲▼ 调序、本月交卷统计、CRUD + GitHub 同步（`topics.json`） |
+| **复盘（/retro）** | 选定期间（最近7天/30天/本月/上月/自定义）审视执行程度——待办完成率／准时率、专案计划vs实际延迟天数、活动／选题／流水帐／记帐摘要，附**规则式自动观察**（明文规则、非 AI）；资料合并 live＋退场（上个月完成的专案不会消失）；一键汇出 Markdown 复盘档案（总览＋明细＋观察＋资料附录＋复盘请求提示词）贴给 Hermes agent 做深度检讨与建议 |
 | **展开状态持久化** | 甘特图父子专案展开/收合状态存入 `localStorage`，跨页与重载保持 |
 | **深色模式** | Tailwind v4 class-based 暗色主题，light/dark/system 三档切换，浮动切换钮，pre-paint 防闪白 |
 | **预设标签（快速选取）** | 设定页 🏷️ 可编辑各表单快速点选的候选：专案／活动（甘特图）、记帐、备忘、选题各一组；增删即生效、可一键还原预设，存本机 `kanban_tag_presets`、不上云端 |
@@ -57,7 +58,7 @@
 - **样式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自绘 SVG 甘特图（不依赖 frappe-gantt 渲染元件）
 - **状态管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驱动重绘
 - **数据持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **单元测试**: Vitest（21 test files / 143 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、store 整合流程）
+- **单元测试**: Vitest（22 test files / 167 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -111,6 +112,8 @@ kanban/
     │   ├── todayUtils.test.ts      # 今日聚合单元测试（16 tests）
     │   ├── exportUtils.ts      # 专案模板组装/汇出 + 日期重锚定 + Word HTML builder + 开始日期排序
     │   ├── pptxUtils.ts        # PowerPoint 报告简报：buildReportModel（纯函数）+ renderReportPptx（pptxgenjs 动态导入）
+    │   ├── retroUtils.ts        # 复盘计算：buildRetroReport（期间指标＋规则观察）+ buildRetroMarkdown（汇出档组装）
+    │   ├── retroUtils.test.ts   # 复盘单元测试（24 tests）
     │   ├── exportUtils.test.ts     # 模板单元测试（5 tests）
     │   ├── syncGuardUtils.ts   # 同步防护纯函式（空覆盖跳过/计划/mergeById 合并/差异侦测/笔数摘要）
     │   ├── syncGuardUtils.test.ts  # 同步防护单元测试（7 tests）
@@ -134,6 +137,7 @@ kanban/
         ├── MemoPage.tsx        # 备忘录页（/memo：便条＋搜寻＋标签＋📌 置顶）
         ├── TopicsPage.tsx      # 选题库页（/topics：今日题大卡＋轮流池＋交卷统计）
         ├── ArchivePage.tsx     # 档案库页（/archive：按月分组、还原／永久删除）
+        ├── RetroPage.tsx       # 复盘页（/retro：期间选择＋指标卡＋观察＋明细＋汇出）
         └── SettingsPage.tsx    # 设定与同步（含退场门槛日数、云端/本地模式）
 ```
 
@@ -483,6 +487,16 @@ npm run preview
 - **双来源**：① 手动预设（设定页「🏷️ 预设标签」新增「记帐备注」组，可编辑／还原，存本机 `kanban_tag_presets.ledgerNote`）② 系统自动彙整——`topNoteSuggestions()` 统计全部历史记录备注使用次数（同次数以最近使用优先），取前 8；`mergeNoteSuggestions()` 手动预设排前、自动补位、去重、上限 10
 - **互动**：备注 input 下方琥珀色 pills，点击带入、再点一次取消；无候选时不渲染
 - 工程：`ledgerUtils.test.ts`（+5）、`tagPresets.test.ts`（+1）— 全数 **143 tests passed**
+
+### 🗓️ 20261229 — 复盘功能（/retro：期间执行审视）
+
+- **动机**：对过去一段时间的计画／待办执行程度做审视与检讨并提出建议。App 内做 AI 检讨不实际（静态站无后端、key 无处安全放），采两层：App 内客观指标＋明文规则观察；深度检讨交 Hermes agent
+- **`retroUtils.ts` 纯函数**：`buildRetroReport()`（range/today 注入）计算待办完成率／准时率（`completed_date` vs `due_date`）、专案活跃／完成／准时／延迟／平均延迟天数（`actual_end_date` vs `end_date`）、活动档期重叠、选题入库／交卷、流水帐勾选（下限估计）、记帐收支；`buildRetroMarkdown()` 组装汇出档（总览表＋分组明细＋观察＋JSON 资料附录＋固定复盘请求提示词）
+- **退场资料合并**：复盘资料＝live＋`getArchived()` 去重合并——完成的专案 14 天后自动退场，只喂 live 会让上个月完成的专案永远消失（本功能关键点）
+- **规则式自动观察**（明文规则、非 AI）：完成率≥80%→✅执行到位；完成率<50%且到期≥5→⚠️排程过多；准时率<50%且样本≥3→⚠️期限太紧；平均延迟≥3天→⚠️估算乐观；逾期未结>0→⚠️孤儿待办；某类无记录→ℹ️
+- **交接路径**：(a) 汇出 .md 贴进 Hermes 聊天（档尾自带复盘请求提示词＋原始资料附录，agent 免再抓 GitHub）；(b) 直接在聊天指定期间，Hermes 以 gh api 抓 `kanban-data` 仓库七个 JSON 自算（仓库私有、本机 gh auth 可读，已验证）
+- **UI**：`/retro` 页——期间预设按钮＋自定义区间、四张总览卡（完成率／准时率／专案延迟／期间净额）、自动观察清单、待办分组明细（✅准时／⏰延迟／🔴逾期未结／⬜尚未到期／✔无到期日完成）、专案计划vs实际表、其他类摘要、汇出按钮；TodayPage nav 加「📋 复盘」入口
+- 工程：`retroUtils.test.ts`（24 tests：各类指标／观察规则／明细分组／汇出组装／空报告）— 全数 **167 tests passed**
 
 ---
 

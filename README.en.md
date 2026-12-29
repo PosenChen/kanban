@@ -10,7 +10,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | 📅 **Started** | 2026-08-22 |
 | 🔄 **Latest Version** | 2026-12-29 |
 | 📦 **Stack** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **Unit Tests** | Vitest (143 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, store flows) |
+| 🧪 **Unit Tests** | Vitest (167 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, store flows) |
 | 🐙 **Source** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **Data Backup Repo** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data) (`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`) |
 
@@ -40,6 +40,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | **Ledger (收支)** | `/ledger` record income/expense on the fly (date / amount / category / note), monthly income·expense·net cards + expense-category share bars, quick category pick, CRUD + confirm-delete + GitHub sync (`ledger.json`) |
 | **Memo** | `/memo` quick notes (title / body / tags), keyword search + tag filter + 📌 pin, native `<details>` collapse, CRUD + GitHub sync (`memos.json`) |
 | **Topics (daily writing)** | `/topics` topic-pool FIFO rotation: a "Today's Topic" hero card auto-suggests (an unfinished `writing` sticks to the same topic tomorrow), ✍️ claim → ✅ submit, ▲▼ reorder, monthly submit stats, CRUD + GitHub sync (`topics.json`) |
+| **Retrospective (/retro)** | Pick a period (last 7/30 days, this/last month, custom) to review execution — todo completion & on-time rates, planned-vs-actual project delay days, milestone/topic/routine/ledger summaries, plus **rule-based auto-observations** (explicit rules, not AI); data merges live + archived (last month's completed projects don't vanish); one-click Markdown dossier export (summary + details + observations + data appendix + review prompt) for in-depth review by the Hermes agent |
 | **Expand-State Persistence** | Gantt parent/child expand/collapse state stored in `localStorage`, persists across pages and reloads |
 | **Dark Mode** | Tailwind v4 class-based dark theme, light/dark/system three-way toggle, floating button, pre-paint script prevents white flash |
 | **Tag Presets (quick-pick)** | Settings 🏷️ lets you edit the quick-pick candidates per form: project/activity (Gantt), ledger, memo, topic — one group each; add/remove takes effect immediately, one-click reset to defaults, stored locally in `kanban_tag_presets`, not uploaded |
@@ -57,7 +58,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 - **Styling**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + hand-rolled SVG Gantt chart (does not depend on the frappe-gantt render component)
 - **State Management**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent-driven re-render
 - **Data Persistence**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **Unit Tests**: Vitest (21 test files / 143 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, store integration flows)
+- **Unit Tests**: Vitest (22 test files / 167 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, store integration flows)
 - **Deploy**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -111,6 +112,8 @@ kanban/
     │   ├── todayUtils.test.ts      # today aggregation unit tests (16 tests)
     │   ├── exportUtils.ts      # project template assembly/export + date re-anchor + Word HTML builder + start-date sorting
     │   ├── pptxUtils.ts        # PowerPoint report deck: buildReportModel (pure) + renderReportPptx (dynamic pptxgenjs import)
+    │   ├── retroUtils.ts        # retro computation: buildRetroReport (period metrics + rule observations) + buildRetroMarkdown (dossier assembly)
+    │   ├── retroUtils.test.ts   # retro unit tests (24 tests)
     │   ├── exportUtils.test.ts     # template unit tests (5 tests)
     │   ├── syncGuardUtils.ts   # sync guard pure functions (empty-overwrite skip / plan / mergeById / diff detect / count summary)
     │   ├── syncGuardUtils.test.ts  # sync guard unit tests (7 tests)
@@ -134,6 +137,7 @@ kanban/
         ├── MemoPage.tsx        # memo page (/memo: notes + search + tags + 📌 pin)
         ├── TopicsPage.tsx      # topics page (/topics: today hero + rotation pool + submit stats)
         ├── ArchivePage.tsx     # archive page (/archive: grouped by month, restore / permanent delete)
+        ├── RetroPage.tsx       # retrospective page (/retro: range picker + metric cards + observations + details + export)
         └── SettingsPage.tsx    # settings & sync (incl. archive threshold days, cloud/local mode)
 ```
 
@@ -479,6 +483,16 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **Two sources**: ① manual presets (new "記帳備註" group in Settings → 🏷️ tag presets, editable/resettable, stored locally as `kanban_tag_presets.ledgerNote`) ② auto-aggregation — `topNoteSuggestions()` counts note usage across all history (ties broken by most-recent date), top 8; `mergeNoteSuggestions()` puts manual first, auto fills in, dedupes, caps at 10
 - **Interaction**: amber pills under the note input; tap to fill, tap again to clear; row hidden when empty
 - Engineering: `ledgerUtils.test.ts` (+5), `tagPresets.test.ts` (+1) — **143 tests passing** overall
+
+### 🗓️ 2026-12-29 — Retrospective (/retro: period execution review)
+
+- **Why**: review how well plans/todos were executed over a past period and get suggestions. In-app AI review is impractical (static site, no backend, nowhere to keep a key safely) — two layers: objective metrics + explicit rule observations in-app; in-depth review handed to the Hermes agent
+- **`retroUtils.ts` pure functions**: `buildRetroReport()` (range/today injected) computes todo completion & on-time rates (`completed_date` vs `due_date`), project active/completed/on-time/delayed/avg-delay days (`actual_end_date` vs `end_date`), milestone overlap, topic added/submitted, routine ticks (lower-bound estimate), ledger income/expense; `buildRetroMarkdown()` assembles the dossier (summary table + grouped details + observations + JSON data appendix + fixed review-request prompt)
+- **Archived-data merge**: retro data = live + `getArchived()` deduped — completed projects auto-retire after 14 days; feeding live-only would make last month's completions vanish forever (the crux of this feature)
+- **Rule-based observations** (explicit rules, not AI): completion ≥80% → ✅ on track; completion <50% with ≥5 due → ⚠️ over-scheduled; on-time <50% with ≥3 scored → ⚠️ deadlines too tight; avg delay ≥3 days → ⚠️ optimistic estimates; open-overdue >0 → ⚠️ orphan todos; a category with no records → ℹ️
+- **Handoff paths**: (a) export the .md and paste into a Hermes chat (the file carries the review-request prompt + raw data appendix, so the agent needs no GitHub access); (b) name a period in chat and the Hermes agent fetches the seven JSONs from the private `kanban-data` repo via gh api and computes itself (verified readable with local gh auth)
+- **UI**: `/retro` page — period presets + custom range, four metric cards (completion / on-time / project delay / period net), observations list, grouped todo details (✅ on-time / ⏰ late / 🔴 open-overdue / ⬜ upcoming / ✔ done-no-due), planned-vs-actual project table, other-kinds summary, export button; "📋 Retrospective" nav pill added to TodayPage
+- Engineering: `retroUtils.test.ts` (24 tests: per-kind metrics / observation rules / detail grouping / dossier assembly / empty report) — **167 tests passing** overall
 
 ---
 
