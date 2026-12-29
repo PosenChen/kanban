@@ -8,9 +8,9 @@
 |------|------|
 | 🌐 **部署站点** | [posenchen.github.io/kanban](https://posenchen.github.io/kanban/) |
 | 📅 **专案启动** | 2026-08-22 |
-| 🔄 **最新版本** | 2026-12-28 |
+| 🔄 **最新版本** | 2026-12-29 |
 | 📦 **技术架构** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **单元测试** | Vitest（125 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、store 流程） |
+| 🧪 **单元测试** | Vitest（137 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、store 流程） |
 | 🐙 **原始码** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **资料备份仓库** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -26,7 +26,7 @@
 | **优先级饱和度色阶** | 色块**一律**依优先级饱和度 100/72/45 分级（20260905 起常驻，原开关已移除），图例常显；浅色模式自动夹取亮度保证白字对比 |
 | **看板视图** | 四栏式（准备中 / 等待中 / 进行中 / 已完成），专案卡片含优先级标签、进度条、剩余天数 |
 | **日历视图** | 按日期检视当天专案与活动；手机单栏堆叠、桌面（≥768px）三栏并排（待办 / 专案 / 活动） |
-| **专案详细页** | 子专案管理、进展追踪、实际进度标记；**汇出选单**：JSON 专案模板（含子树）/ Word 文件（.doc） |
+| **专案详细页** | 子专案管理、进展追踪、实际进度标记；**汇出选单**：JSON 专案模板（含子树）/ Word 文件（.doc）/ **PowerPoint 简报（.pptx）**——封面＋执行摘要统计卡＋已完成项目＋明细表，全部依开始日期排序，向上汇报直接用 |
 | **流水帐（日常例行事）** | 总览页 📒 流水帐弹窗：依**星期 / 月内日 / 标签**三维度触发（同维度 OR、跨维度 OR、全空不出现），每日勾选打勾（隔天自动失效），CRUD + GitHub 同步（`routines.json`） |
 | **专案模板汇入** | 汇出含子树的模板 JSON（`anchor_start` 记 workflow 起点）；汇入自动侦测模板 → 发新 ID、父连重挂、日期**重锚定至今日**、状态重置准备中/进度归零，附加不覆盖（每年固定专案一键重用） |
 | **活动管理** | 可新增/编辑/删除活动，支援**跨天日期范围**（同名且日期相邻自动合并）、标签筛选、甘特图色块显示 |
@@ -57,7 +57,7 @@
 - **样式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自绘 SVG 甘特图（不依赖 frappe-gantt 渲染元件）
 - **状态管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驱动重绘
 - **数据持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **单元测试**: Vitest（20 test files / 125 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、store 整合流程）
+- **单元测试**: Vitest（21 test files / 137 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -109,7 +109,8 @@ kanban/
     │   ├── topicUtils.test.ts       # 选题单元测试（7 tests）
     │   ├── todayUtils.ts          # 今日仪表板聚合纯函数（buildTodayBoard：待办/流水帐/专案/活动九清单）
     │   ├── todayUtils.test.ts      # 今日聚合单元测试（16 tests）
-    │   ├── exportUtils.ts      # 专案模板组装/汇出 + 日期重锚定 + Word HTML builder
+    │   ├── exportUtils.ts      # 专案模板组装/汇出 + 日期重锚定 + Word HTML builder + 开始日期排序
+    │   ├── pptxUtils.ts        # PowerPoint 报告简报：buildReportModel（纯函数）+ renderReportPptx（pptxgenjs 动态导入）
     │   ├── exportUtils.test.ts     # 模板单元测试（5 tests）
     │   ├── syncGuardUtils.ts   # 同步防护纯函式（空覆盖跳过/计划/mergeById 合并/差异侦测/笔数摘要）
     │   ├── syncGuardUtils.test.ts  # 同步防护单元测试（7 tests）
@@ -463,6 +464,13 @@ npm run preview
 - **看板页（/board）**：页首加「🏠 今日」返回按钮（导向 `/`）；顺手修复卡片点击导向不存在的 `/edit/:id`（白屏）——改导 `/project/:id` 专案详情页
 - **今日专案清单排除父专案**：`buildTodayBoard` 的 `projectsToday` 不再列父专案（父是容器、日期范围汇合子专案，今日页聚焦实际执行的子专案；父子同列时只留子）；子专案全部退场时父专案变回可显示；+2 tests（todayUtils 共 18、全数 **125 tests passed**）
 
+### 🗓️ 20261229 — 报告导出：依开始日期排序＋PowerPoint 简报
+
+- **排序**：新增 `sortByStartDate()`（开始日期 → 结束日期 → sort_order），Word 文件表格行与 JSON 模板 `projects` 皆依开始日期输出——向上汇报时时序即叙事
+- **PowerPoint 简报（.pptx）**：专案详细页汇出选单新增「📊 PowerPoint 简报」，`pptxUtils` 产出四段式报告：封面（专案名＋期间＋产生日期）→ 执行摘要（六张统计卡＋整体进度条）→ 已完成项目（✓竣工日、最新先——直接回答「做了哪些事」）→ 专案明细表（依开始日期排序、状态着色、深度缩排保留父子层级、多页自动分页）
+- **依赖**：`pptxgenjs` 4.0.1（动态 import；repo 维持 `codeSplitting: false` 单档部署，实测主包 782KB / gzip 239KB）
+- 工程：`pptxUtils.test.ts`（7 tests：模型排序/统计/分页＋真实产档验 PK magic）、`exportUtils.test.ts`（+5 tests 排序）— 全数 **137 tests passed**
+
 ---
 
 ## 🗺️ Roadmap
@@ -491,4 +499,4 @@ MIT
 
 ---
 
-*最后更新：20261228*
+*最后更新：20261229*

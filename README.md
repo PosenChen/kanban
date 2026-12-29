@@ -8,9 +8,9 @@
 |------|------|
 | 🌐 **部署站點** | [posenchen.github.io/kanban](https://posenchen.github.io/kanban/) |
 | 📅 **專案啟動** | 2026-08-22 |
-| 🔄 **最新版本** | 2026-12-28 |
+| 🔄 **最新版本** | 2026-12-29 |
 | 📦 **技術架構** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **單元測試** | Vitest（125 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、store 流程） |
+| 🧪 **單元測試** | Vitest（137 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、store 流程） |
 | 🐙 **原始碼** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **資料備份倉庫** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -26,7 +26,7 @@
 | **優先級飽和度色階** | 色塊**一律**依優先級飽和度 100/72/45 分級（20260905 起常駐，原開關已移除），圖例常顯；淺色模式自動夾取亮度保證白字對比 |
 | **看板視圖** | 四欄式（準備中 / 等待中 / 進行中 / 已完成），專案卡片含優先級標籤、進度條、剩餘天數 |
 | **日曆視圖** | 按日期檢視當天專案與活動；手機單欄堆疊、桌面（≥768px）三欄並排（待辦 / 專案 / 活動） |
-| **專案詳細頁** | 子專案管理、進展追蹤、實際進度標記；**匯出選單**：JSON 專案模板（含子樹）/ Word 文件（.doc） |
+| **專案詳細頁** | 子專案管理、進展追蹤、實際進度標記；**匯出選單**：JSON 專案模板（含子樹）/ Word 文件（.doc）/ **PowerPoint 簡報（.pptx）**——封面＋執行摘要統計卡＋已完成項目＋明細表，全部依開始日期排序，向長官報告直接用 |
 | **流水帳（日常例行事）** | 總覽頁 📒 流水帳彈窗：依**星期 / 月內日 / 標籤**三維度觸發（同維度 OR、跨維度 OR、全空不出現），每日勾選打勾（隔天自動失效），CRUD + GitHub 同步（`routines.json`） |
 | **專案模板匯入** | 匯出含子樹的模板 JSON（`anchor_start` 記 workflow 起點）；匯入自動偵測模板 → 發新 ID、父連重掛、日期**重錨定至今日**、狀態重置準備中/進度歸零，附加不覆蓋（每年固定專案一鍵重用） |
 | **活動管理** | 可新增/編輯/刪除活動，支援**跨天日期範圍**（同名且日期相鄰自動合併）、標籤篩選、甘特圖色塊顯示 |
@@ -57,7 +57,7 @@
 - **樣式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自繪 SVG 甘特圖（不依賴 frappe-gantt 渲染元件）
 - **狀態管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驅動重繪
 - **數據持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **單元測試**: Vitest（20 test files / 125 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、store 整合流程）
+- **單元測試**: Vitest（21 test files / 137 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -109,7 +109,8 @@ kanban/
     │   ├── topicUtils.test.ts       # 選題單元測試（7 tests）
     │   ├── todayUtils.ts          # 今日儀表板聚合純函式（buildTodayBoard：待辦/流水帳/專案/活動九清單）
     │   ├── todayUtils.test.ts      # 今日聚合單元測試（16 tests）
-    │   ├── exportUtils.ts      # 專案模板組裝/匯出 + 日期重錨定 + Word HTML builder
+    │   ├── exportUtils.ts      # 專案模板組裝/匯出 + 日期重錨定 + Word HTML builder + 開始日期排序
+    │   ├── pptxUtils.ts        # PowerPoint 報告簡報：buildReportModel（純函式）+ renderReportPptx（pptxgenjs 動態匯入）
     │   ├── exportUtils.test.ts     # 模板單元測試（5 tests）
     │   ├── syncGuardUtils.ts   # 同步防護純函式（空覆蓋跳過/計畫/mergeById 合併/差異偵測/筆數摘要）
     │   ├── syncGuardUtils.test.ts  # 同步防護單元測試（7 tests）
@@ -463,6 +464,13 @@ npm run preview
 - **看板頁（/board）**：頁首加「🏠 今日」返回按鈕（導向 `/`）；順手修復卡片點擊導向不存在的 `/edit/:id`（白屏）——改導 `/project/:id` 專案詳細頁
 - **今日專案清單排除父專案**：`buildTodayBoard` 的 `projectsToday` 不再列父專案（父是容器、日期範圍彙合子專案，今日頁聚焦實際執行的子專案；父子同列時只留子）；子專案全部退場時父專案變回可顯示；+2 tests（todayUtils 共 18、全數 **125 tests passed**）
 
+### 🗓️ 20261229 — 報告匯出：依開始日期排序＋PowerPoint 簡報
+
+- **排序**：新增 `sortByStartDate()`（開始日期 → 結束日期 → sort_order），Word 文件表格列與 JSON 模板 `projects` 皆依開始日期輸出——向長官報告時時序即敘事
+- **PowerPoint 簡報（.pptx）**：專案詳細頁匯出選單新增「📊 PowerPoint 簡報」，`pptxUtils` 產出四段式報告：封面（專案名＋期間＋產生日期）→ 執行摘要（六張統計卡＋整體進度條）→ 已完成項目（✓竣工日、最新先——直接回答「做了哪些事」）→ 專案明細表（依開始日期排序、狀態著色、深度縮排保留父子階層、多頁自動分頁）
+- **依賴**：`pptxgenjs` 4.0.1（動態 import；repo 維持 `codeSplitting: false` 單檔部署，實測主包 782KB / gzip 239KB）
+- 工程：`pptxUtils.test.ts`（7 tests：模型排序/統計/分頁＋真實產檔驗 PK magic）、`exportUtils.test.ts`（+5 tests 排序）— 全數 **137 tests passed**
+
 ---
 
 ## 🗺️ Roadmap
@@ -491,4 +499,4 @@ MIT
 
 ---
 
-*最後更新：20261228*
+*最後更新：20261229*

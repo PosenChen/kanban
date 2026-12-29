@@ -8,9 +8,9 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 |------|------|
 | 🌐 **Live Demo** | [posenchen.github.io/kanban](https://posenchen.github.io/kanban/) |
 | 📅 **Started** | 2026-08-22 |
-| 🔄 **Latest Version** | 2026-12-28 |
+| 🔄 **Latest Version** | 2026-12-29 |
 | 📦 **Stack** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **Unit Tests** | Vitest (125 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, store flows) |
+| 🧪 **Unit Tests** | Vitest (137 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, store flows) |
 | 🐙 **Source** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **Data Backup Repo** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data) (`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`) |
 
@@ -26,7 +26,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | **Priority Saturation Scale** | Bars are **always** colored by priority saturation 100/72/45 (always on since 20260905, the old toggle was removed), legend always visible; light mode auto-clamps brightness to keep white text readable |
 | **Kanban View** | Four columns (Preparing / Waiting / In Progress / Done); project cards show priority badge, progress bar, days remaining |
 | **Calendar View** | View a day's projects and activities; single stacked column on mobile, three side-by-side columns (Todos / Projects / Activities) on desktop (≥768px) |
-| **Project Detail Page** | Sub-project management, progress tracking, actual-dates marking; **export menu**: JSON project template (with subtree) / Word document (.doc) |
+| **Project Detail Page** | Sub-project management, progress tracking, actual-dates marking; **export menu**: JSON project template (with subtree) / Word document (.doc) / **PowerPoint deck (.pptx)** — cover + summary stat cards + completed items + detail table, all sorted by start date; ready-made for management reporting |
 | **Routines (流水帳)** | 📒 routine popup on the overview page: triggered by **weekday / day-of-month / tag** (OR within a dimension, OR across dimensions, all-empty = never shown), daily check-off (auto-expires the next day), CRUD + GitHub sync (`routines.json`) |
 | **Project Template Import** | Export a template JSON with the full subtree (`anchor_start` records the workflow start); import auto-detects the template → new IDs, re-parented, dates **re-anchored to today**, status reset to Preparing / progress zeroed, additive (not overwriting) (one-click reuse for annual recurring projects) |
 | **Activity Management** | Add/edit/delete activities, supports **multi-day ranges** (same name + adjacent dates auto-merge), tag filtering, shown as Gantt bars |
@@ -57,7 +57,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 - **Styling**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + hand-rolled SVG Gantt chart (does not depend on the frappe-gantt render component)
 - **State Management**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent-driven re-render
 - **Data Persistence**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **Unit Tests**: Vitest (20 test files / 125 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, store integration flows)
+- **Unit Tests**: Vitest (21 test files / 137 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, store integration flows)
 - **Deploy**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -109,7 +109,8 @@ kanban/
     │   ├── topicUtils.test.ts       # topic unit tests (7 tests)
     │   ├── todayUtils.ts          # today-board aggregation pure function (buildTodayBoard: todo/routine/project/activity lists)
     │   ├── todayUtils.test.ts      # today aggregation unit tests (16 tests)
-    │   ├── exportUtils.ts      # project template assembly/export + date re-anchor + Word HTML builder
+    │   ├── exportUtils.ts      # project template assembly/export + date re-anchor + Word HTML builder + start-date sorting
+    │   ├── pptxUtils.ts        # PowerPoint report deck: buildReportModel (pure) + renderReportPptx (dynamic pptxgenjs import)
     │   ├── exportUtils.test.ts     # template unit tests (5 tests)
     │   ├── syncGuardUtils.ts   # sync guard pure functions (empty-overwrite skip / plan / mergeById / diff detect / count summary)
     │   ├── syncGuardUtils.test.ts  # sync guard unit tests (7 tests)
@@ -459,6 +460,13 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **Board page (/board)**: added a "🏠 Today" home button in the header (links to `/`); also fixed card clicks navigating to the nonexistent `/edit/:id` (blank screen) — now goes to `/project/:id`
 - **Today list excludes parent projects**: `buildTodayBoard`'s `projectsToday` no longer lists parent projects (parents are containers aggregating children; the today page focuses on actually-executed children); when all children are archived the parent becomes listable again; +2 tests (todayUtils 18 total, **125 tests passing** overall)
 
+### 🗓️ 2026-12-29 — Report export: start-date sorting + PowerPoint deck
+
+- **Sorting**: new `sortByStartDate()` (start_date → end_date → sort_order); Word document table rows and JSON template `projects` are now emitted in start-date order — chronology is the narrative when reporting upward
+- **PowerPoint deck (.pptx)**: the project-detail export menu gains "📊 PowerPoint"; `pptxUtils` renders a four-part report: cover (project name + period + generated date) → executive summary (six stat cards + overall progress bar) → completed items (✓ completion date, newest first — directly answers "what got done") → detail table (start-date sorted, status-colored, depth-indented hierarchy preserved, auto-paginated)
+- **Dependency**: `pptxgenjs` 4.0.1 (dynamic import; repo keeps `codeSplitting: false` single-file deploy — measured main bundle 782KB / gzip 239KB)
+- Engineering: `pptxUtils.test.ts` (7 tests: model sorting/stats/pagination + real-file PK magic check), `exportUtils.test.ts` (+5 sorting tests) — **137 tests passing** overall
+
 ---
 
 ## 🗺️ Roadmap
@@ -487,4 +495,4 @@ MIT
 
 ---
 
-*Last updated: 2026-12-28*
+*Last updated: 2026-12-29*
