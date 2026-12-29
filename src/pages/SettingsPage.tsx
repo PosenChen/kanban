@@ -396,7 +396,7 @@ function SettingsPage() {
         <div>
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">⚙️ 可設定選項</h3>
           <ul className="text-xs text-gray-500 dark:text-gray-400 space-y-1.5">
-            <li><strong className="text-gray-600 dark:text-gray-300">🏷️ 預設標籤</strong>：本頁上方，專案／活動、記帳、備忘、選題各一組快速標籤</li>
+            <li><strong className="text-gray-600 dark:text-gray-300">🏷️ 預設標籤</strong>：本頁上方，專案／活動、記帳、記帳備註、備忘、選題各一組快速標籤</li>
             <li><strong className="text-gray-600 dark:text-gray-300">🗂️ 自動退場天數</strong>：上方欄位，完成逾 N 天退入檔案庫</li>
             <li><strong className="text-gray-600 dark:text-gray-300">🌓 深淺主題</strong>：右下角浮動切換鈕（light / dark / 跟隨系統），自動記憶</li>
             <li><strong className="text-gray-600 dark:text-gray-300">📡 雲端同步模式</strong>：本頁上方，LocalStorage ↔ GitHub 一鍵切換</li>

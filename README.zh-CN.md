@@ -10,7 +10,7 @@
 | 📅 **专案启动** | 2026-08-22 |
 | 🔄 **最新版本** | 2026-12-29 |
 | 📦 **技术架构** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **单元测试** | Vitest（137 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、store 流程） |
+| 🧪 **单元测试** | Vitest（143 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、store 流程） |
 | 🐙 **原始码** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **资料备份仓库** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -57,7 +57,7 @@
 - **样式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自绘 SVG 甘特图（不依赖 frappe-gantt 渲染元件）
 - **状态管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驱动重绘
 - **数据持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **单元测试**: Vitest（21 test files / 137 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、store 整合流程）
+- **单元测试**: Vitest（21 test files / 143 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -476,6 +476,13 @@ npm run preview
 - **移除范围**：`Project.progress` 型别栏位；看板卡片与专案卡片的进度条；专案详细页进度 slider；专案表单进度栏位；Word 表格进度行与标头；PPT 简报的「平均进度」统计卡、整体进度条与明细表进度行（统计卡 6→5、明细表 6→5 栏）；模板汇入不再归零进度
 - **零迁移**：旧资料（LocalStorage／云端 JSON）残留的 `progress` 栏位无害——spread 型 CRUD 原样带过、无人读取；新资料不再写入
 - 工程：8 个测试档 fixture 同步移除栏位、断言更新（test 数不变 **137 passed**）
+
+### 🗓️ 20261229 — 记帐备注快速候选（手动预设＋自动彙整）
+
+- **需求**：新增记帐时备注栏输入效率——常用内容一键带入，提升黏着度
+- **双来源**：① 手动预设（设定页「🏷️ 预设标签」新增「记帐备注」组，可编辑／还原，存本机 `kanban_tag_presets.ledgerNote`）② 系统自动彙整——`topNoteSuggestions()` 统计全部历史记录备注使用次数（同次数以最近使用优先），取前 8；`mergeNoteSuggestions()` 手动预设排前、自动补位、去重、上限 10
+- **互动**：备注 input 下方琥珀色 pills，点击带入、再点一次取消；无候选时不渲染
+- 工程：`ledgerUtils.test.ts`（+5）、`tagPresets.test.ts`（+1）— 全数 **143 tests passed**
 
 ---
 

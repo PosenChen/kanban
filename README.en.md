@@ -10,7 +10,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | 📅 **Started** | 2026-08-22 |
 | 🔄 **Latest Version** | 2026-12-29 |
 | 📦 **Stack** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **Unit Tests** | Vitest (137 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, store flows) |
+| 🧪 **Unit Tests** | Vitest (143 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, store flows) |
 | 🐙 **Source** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **Data Backup Repo** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data) (`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`) |
 
@@ -57,7 +57,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 - **Styling**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + hand-rolled SVG Gantt chart (does not depend on the frappe-gantt render component)
 - **State Management**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent-driven re-render
 - **Data Persistence**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **Unit Tests**: Vitest (21 test files / 137 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, store integration flows)
+- **Unit Tests**: Vitest (21 test files / 143 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, store integration flows)
 - **Deploy**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -472,6 +472,13 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **Scope**: `Project.progress` type field; progress bars on kanban/project cards; progress slider on the detail page; progress field in the project form; Word table progress column; PPT deck's "average progress" stat card, overall progress bar and detail-table progress column (stat cards 6→5, table columns 6→5); template import no longer zeroes progress
 - **Zero migration**: leftover `progress` in old data (LocalStorage / cloud JSON) is harmless — spread-based CRUD passes it through, nothing reads it; new data no longer writes it
 - Engineering: 8 test files' fixtures updated in sync (test count unchanged, **137 passing**)
+
+### 🗓️ 2026-12-29 — Ledger note quick-pick (manual presets + auto-aggregated)
+
+- **Why**: faster note entry when adding a ledger record — one-tap fill for frequent notes, boosting stickiness
+- **Two sources**: ① manual presets (new "記帳備註" group in Settings → 🏷️ tag presets, editable/resettable, stored locally as `kanban_tag_presets.ledgerNote`) ② auto-aggregation — `topNoteSuggestions()` counts note usage across all history (ties broken by most-recent date), top 8; `mergeNoteSuggestions()` puts manual first, auto fills in, dedupes, caps at 10
+- **Interaction**: amber pills under the note input; tap to fill, tap again to clear; row hidden when empty
+- Engineering: `ledgerUtils.test.ts` (+5), `tagPresets.test.ts` (+1) — **143 tests passing** overall
 
 ---
 

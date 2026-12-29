@@ -10,7 +10,7 @@
 | 📅 **專案啟動** | 2026-08-22 |
 | 🔄 **最新版本** | 2026-12-29 |
 | 📦 **技術架構** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **單元測試** | Vitest（137 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、store 流程） |
+| 🧪 **單元測試** | Vitest（143 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、store 流程） |
 | 🐙 **原始碼** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **資料備份倉庫** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -37,12 +37,12 @@
 | **專案複製** | 一鍵深層複製專案與所有子孫，名稱自動加 `Q` 後綴 |
 | **排序功能** | 父專案、子專案、待辦事項皆可 ▲▼ 重排；凍結側欄與待辦清單首尾智能隱藏箭頭 |
 | **拖曳排序** | 側欄專案（限同群組）與待辦清單直接拖曳落位，藍色插入線指示、幽靈半透明；▲▼ 保留為觸控/無障礙備用 |
-| **記帳（收支）** | `/ledger` 隨手記收入／支出（日期／金額／類別／備註），月度收入・支出・淨額卡＋支出分類占比条，快速類別選取，CRUD + 確認刪除 + GitHub 同步（`ledger.json`） |
+| **記帳（收支）** | `/ledger` 隨手記收入／支出（日期／金額／類別／備註），月度收入・支出・淨額卡＋支出分類占比条，快速類別選取，**備註快速候選**（手動預設＋系統依歷史使用頻率自動彙整，一鍵帶入／再點取消），CRUD + 確認刪除 + GitHub 同步（`ledger.json`） |
 | **備忘錄** | `/memo` 隨記便條（標題／內文／標籤），關鍵字搜尋＋標籤篩選＋📌 置頂，原生 `<details>` 折頁，CRUD + GitHub 同步（`memos.json`） |
 | **選題庫（每日一文）** | `/topics` 主題池 FIFO 輪流：「今日題」大卡自動舉題（未交卷明日黏住同題），✍️ 領題 → ✅ 交卷、▲▼ 調序、本月交卷統計、CRUD + GitHub 同步（`topics.json`） |
 | **展開狀態持久化** | 甘特圖父子專案展開/收合狀態存入 `localStorage`，跨頁與重載保持 |
 | **深色模式** | Tailwind v4 class-based 暗色主題，light/dark/system 三檔切換，浮動切換鈕，pre-paint 防閃白 |
-| **預設標籤（快速選取）** | 設定頁 🏷️ 可編輯各表單快速點選的候選：專案／活動（甘特圖）、記帳、備忘、選題各一組；增刪即生效、可一鍵還原預設，存本機 `kanban_tag_presets`、不上雲端 |
+| **預設標籤（快速選取）** | 設定頁 🏷️ 可編輯各表單快速點選的候選：專案／活動（甘特圖）、記帳類別、**記帳備註**、備忘、選題各一組；增刪即生效、可一鍵還原預設，存本機 `kanban_tag_presets`、不上雲端 |
 | **數據同步** | LocalStorage 本地儲存 + GitHub API 雲端備份；**自動上傳**（3 秒去抖）＋**自動下載合併**（開站／切回視窗節流 30s）＋手動下載/上傳 |
 | **同步防護（防誤覆蓋）** | 本地空＋雲端非空 → **自動跳過上傳**（絕不把雲端清空）；sha 衝突偵測（其他裝置先改 → 409 中止並提示先下載合併）；手動上傳前確認框顯示**本地/雲端六檔筆數比對**；上傳失敗如實報錯；`kanban-data` 倉庫 Actions **每日快照** `backups/YYYYMMDD/` 保留 90 天 |
 | **資料備份/還原** | JSON 匯出/匯入，完整備份專案、活動與待辦 |
@@ -57,7 +57,7 @@
 - **樣式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自繪 SVG 甘特圖（不依賴 frappe-gantt 渲染元件）
 - **狀態管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驅動重繪
 - **數據持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **單元測試**: Vitest（21 test files / 137 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、store 整合流程）
+- **單元測試**: Vitest（21 test files / 143 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -476,6 +476,13 @@ npm run preview
 - **移除範圍**：`Project.progress` 型別欄位；看板卡片與專案卡片的進度條；專案詳細頁進度 slider；專案表單進度欄位；Word 表格進度行與標頭；PPT 簡報的「平均進度」統計卡、整體進度條與明細表進度行（統計卡 6→5、明細表 6→5 欄）；模板匯入不再歸零進度
 - **零遷移**：舊資料（LocalStorage／雲端 JSON）殘留的 `progress` 欄位無害——spread 型 CRUD 原樣帶過、無人讀取；新資料不再寫入
 - 工程：8 個測試檔 fixture 同步移除欄位、斷言更新（test 數不變 **137 passed**）
+
+### 🗓️ 20261229 — 記帳備註快速候選（手動預設＋自動彙整）
+
+- **需求**：新增記帳時備註欄輸入效率——常用內容一鍵帶入，提升黏著度
+- **雙來源**：① 手動預設（設定頁「🏷️ 預設標籤」新增「記帳備註」組，可編輯／還原，存本機 `kanban_tag_presets.ledgerNote`）② 系統自動彙整——`topNoteSuggestions()` 統計全部歷史紀錄的備註使用次數（同次數以最近使用優先），取前 8；`mergeNoteSuggestions()` 手動預設排前、自動補位、去重、上限 10
+- **互動**：備註 input 下方琥珀色 pills，點擊帶入、再點一次取消；無候選時不渲染
+- 工程：`ledgerUtils.test.ts`（+5）、`tagPresets.test.ts`（+1）— 全數 **143 tests passed**
 
 ---
 
