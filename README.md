@@ -10,7 +10,7 @@
 | 📅 **專案啟動** | 2026-08-22 |
 | 🔄 **最新版本** | 2026-12-29 |
 | 📦 **技術架構** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **單元測試** | Vitest（167 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、**覆盤指標/規則觀察**、store 流程） |
+| 🧪 **單元測試** | Vitest（174 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、**覆盤指標/規則觀察**、**風格切換/Gantt 調色盤**、store 流程） |
 | 🐙 **原始碼** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **資料備份倉庫** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -37,12 +37,13 @@
 | **專案複製** | 一鍵深層複製專案與所有子孫，名稱自動加 `Q` 後綴 |
 | **排序功能** | 父專案、子專案、待辦事項皆可 ▲▼ 重排；凍結側欄與待辦清單首尾智能隱藏箭頭 |
 | **拖曳排序** | 側欄專案（限同群組）與待辦清單直接拖曳落位，藍色插入線指示、幽靈半透明；▲▼ 保留為觸控/無障礙備用 |
-| **記帳（收支）** | `/ledger` 隨手記收入／支出（日期／金額／類別／備註），月度收入・支出・淨額卡＋支出分類占比条，快速類別選取，**備註快速候選**（手動預設＋系統依歷史使用頻率自動彙整，一鍵帶入／再點取消），CRUD + 確認刪除 + GitHub 同步（`ledger.json`） |
+| **記帳（收支）** | `/ledger` 隨手記收入／支出（日期／金額／類別／備註），月度收入・支出・淨額卡＋支出分類佔比條，快速類別選取，**備註快速候選**（手動預設＋系統依歷史使用頻率自動彙整，一鍵帶入／再點取消），CRUD + 確認刪除 + GitHub 同步（`ledger.json`） |
 | **備忘錄** | `/memo` 隨記便條（標題／內文／標籤），關鍵字搜尋＋標籤篩選＋📌 置頂，原生 `<details>` 折頁，CRUD + GitHub 同步（`memos.json`） |
 | **選題庫（每日一文）** | `/topics` 主題池 FIFO 輪流：「今日題」大卡自動舉題（未交卷明日黏住同題），✍️ 領題 → ✅ 交卷、▲▼ 調序、本月交卷統計、CRUD + GitHub 同步（`topics.json`） |
-| **覆盤（/retro）** | 選定期間（最近7天/30天/本月/上月/自訂）審視執行程度——待辦完成率／準時率、專案計劃vs實際延遲天數、活動／選題／流水帳／記帳摘要，附**規則式自動觀察**（明文規則、非 AI）；資料合并 live＋退場（上個月完成的專案不會消失）；一鍵匯出 Markdown 覆盤檔案（總覽＋明細＋觀察＋資料附錄＋覆盤請求提示詞）貼給 Hermes agent 做深度檢討與建議 |
+| **覆盤（/retro）** | 選定期間（最近7天/30天/本月/上月/自訂）審視執行程度——待辦完成率／準時率、專案計劃vs實際延遲天數、活動／選題／流水帳／記帳摘要，附**規則式自動觀察**（明文規則、非 AI）；資料合併 live＋退場（上個月完成的專案不會消失）；一鍵匯出 Markdown 覆盤檔案（總覽＋明細＋觀察＋資料附錄＋覆盤請求提示詞）貼給 Hermes agent 做深度檢討與建議 |
 | **展開狀態持久化** | 甘特圖父子專案展開/收合狀態存入 `localStorage`，跨頁與重載保持 |
 | **深色模式** | Tailwind v4 class-based 暗色主題，light/dark/system 三檔切換，浮動切換鈕，pre-paint 防閃白 |
+| **介面風格切換** | 右下角浮動切換鈕一鍵換膚：**經典**（預設，零變更）↔ **紙墨編輯風**（暖紙底＋襯線明體＋墨藍強調＋方角細線＋壓平陰影）；與深淺主題正交（paper+light＝日讀紙、paper+dark＝夜讀紙），存本機 `kanban_style`、pre-paint 防閃；Gantt SVG 色走 `ganttPalette` 純函式四組合，classic 值回歸測試鎖定 |
 | **預設標籤（快速選取）** | 設定頁 🏷️ 可編輯各表單快速點選的候選：專案／活動（甘特圖）、記帳類別、**記帳備註**、備忘、選題各一組；增刪即生效、可一鍵還原預設，存本機 `kanban_tag_presets`、不上雲端 |
 | **數據同步** | LocalStorage 本地儲存 + GitHub API 雲端備份；**自動上傳**（3 秒去抖）＋**自動下載合併**（開站／切回視窗節流 30s）＋手動下載/上傳 |
 | **同步防護（防誤覆蓋）** | 本地空＋雲端非空 → **自動跳過上傳**（絕不把雲端清空）；sha 衝突偵測（其他裝置先改 → 409 中止並提示先下載合併）；手動上傳前確認框顯示**本地/雲端六檔筆數比對**；上傳失敗如實報錯；`kanban-data` 倉庫 Actions **每日快照** `backups/YYYYMMDD/` 保留 90 天 |
@@ -58,7 +59,7 @@
 - **樣式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自繪 SVG 甘特圖（不依賴 frappe-gantt 渲染元件）
 - **狀態管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驅動重繪
 - **數據持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **單元測試**: Vitest（22 test files / 167 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、**覆盤指標/規則觀察**、store 整合流程）
+- **單元測試**: Vitest（23 test files / 174 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、**覆盤指標/規則觀察**、**風格切換/Gantt 調色盤**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -74,7 +75,7 @@ kanban/
 ├── requirements.md           # 需求規格書 + Roadmap
 ├── .github/workflows/deploy.yml  # GitHub Actions CI/CD（Node 20 + npm ci → build → Pages）
 └── src/
-    ├── App.tsx               # 主應用路由（/ 今日儀表板 /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings）+ 全域 ThemeToggle
+    ├── App.tsx               # 主應用路由（/ 今日儀表板 /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings）+ 全域 ThemeToggle / StyleToggle
     ├── main.tsx
     ├── types/
     │   └── project.ts        # 資料型別 (Project, Milestone, Todo, Routine, LedgerEntry, Memo, Topic, ProjectTemplate) + 狀態/優先級設定
@@ -96,6 +97,9 @@ kanban/
     ├── utils/
     │   ├── dateUtils.ts        # 日期工具函數
     │   ├── theme.ts            # 主題管理（localStorage['kanban_theme'] + useTheme hook）
+    │   ├── styleMode.ts        # 介面風格管理（classic/paper：localStorage['kanban_style'] + data-style 屬性 + useStyle hook）
+    │   ├── ganttPalette.ts    # Gantt SVG 調色盤純函式（style × theme 四組合；classic 值鎖定回歸）
+    │   ├── ganttPalette.test.ts # Gantt 調色盤單元測試（7 tests）
     │   ├── routineUtils.ts     # 流水帳觸發比對（三維度 OR）
     │   ├── routineUtils.test.ts    # 流水帳單元測試（9 tests）
     │   ├── archiveUtils.ts        # 退場判定純函式（個別物件 / 父＋子孫群組，門檻日數）
@@ -124,7 +128,8 @@ kanban/
     │   ├── FilterBar.tsx       # 搜尋/篩選列
     │   ├── ProjectCard.tsx     # 看板卡片
     │   ├── ProjectForm.tsx     # 專案表單
-    │   └── ThemeToggle.tsx     # 深/淺主題浮動切換鈕
+    │   ├── ThemeToggle.tsx     # 深/淺主題浮動切換鈕
+    │   └── StyleToggle.tsx    # 經典/紙墨風格浮動切換鈕
     ├── layouts/
     │   └── MainLayout.tsx      # 導航列
     └── pages/
@@ -396,7 +401,7 @@ npm run preview
 
 ### 🗓️ 2026-09-02 — 記帳（收支）
 - **`/ledger` 記帳頁**：隨手記一筆收入／支出（日期／金額／類別／備註），快速類別按鈕（餐飲／交通／工資…），點擊列編輯、✕ 確認刪除
-- **月度統計**：收入／支出／淨額三卡＋支出分類占比条；月份 ‹／›／本月切換
+- **月度統計**：收入／支出／淨額三卡＋支出分類佔比條；月份 ‹／›／本月切換
 - 工程：`LedgerEntry` 型別；`utils/ledgerUtils.ts` 純函式（月比對／round2／分類統計，TDD 5）；store `addLedgerEntry/getLedger/updateLedgerEntry/removeLedgerEntry`＋`kanban_ledger`＋`data/ledger.json` GitHub 同步（載入併 merge、3 秒去抖上傳）；甘特圖工具列 💰 入口 — 全數 **52 tests passed**
 
 ### 🗓️ 2026-09-03 — 備忘錄
@@ -492,11 +497,20 @@ npm run preview
 
 - **動機**：對過去一段時間的計劃／待辦執行程度做審視與檢討並提出建議。App 內做 AI 檢討不實際（靜態站無後端、key 無處安全放），採兩層：App 內客觀指標＋明文規則觀察；深度檢討交 Hermes agent
 - **`retroUtils.ts` 純函式**：`buildRetroReport()`（range/today 注入）計算待辦完成率／準時率（`completed_date` vs `due_date`）、專案活躍／完成／準時／延遲／平均延遲天數（`actual_end_date` vs `end_date`）、活動檔期重疊、選題入庫／交卷、流水帳勾選（下限估計）、記帳收支；`buildRetroMarkdown()` 組裝匯出檔（總覽表＋分組明細＋觀察＋JSON 資料附錄＋固定覆盤請求提示詞）
-- **退場資料合并**：覆盤資料＝live＋`getArchived()` 去重合并——完成的專案 14 天後自動退場，只餵 live 會讓上個月完成的專案永遠消失（本功能關鍵點）
+- **退場資料合併**：覆盤資料＝live＋`getArchived()` 去重合併——完成的專案 14 天後自動退場，只餵 live 會讓上個月完成的專案永遠消失（本功能關鍵點）
 - **規則式自動觀察**（明文規則、非 AI）：完成率≥80%→✅執行到位；完成率<50%且到期≥5→⚠️排程過多；準時率<50%且樣本≥3→⚠️期限太緊；平均延遲≥3天→⚠️估算樂觀；逾期未結>0→⚠️孤兒待辦；某類無記錄→ℹ️
 - **交接路徑**：(a) 匯出 .md 貼進 Hermes 聊天（檔尾自带覆盤請求提示詞＋原始資料附錄，agent 免再抓 GitHub）；(b) 直接在聊天指定期間，Hermes 以 gh api 抓 `kanban-data` 倉庫七個 JSON 自算（倉庫私有、本機 gh auth 可讀，已驗證）
 - **UI**：`/retro` 頁——期間預設按鈕＋自訂區間、四張總覽卡（完成率／準時率／專案延遲／期間淨額）、自動觀察清單、待辦分組明細（✅準時／⏰延遲／🔴逾期未結／⬜尚未到期／✔無到期日完成）、專案計劃vs實際表、其他類摘要、匯出按鈕；TodayPage nav 加「📋 覆盤」入口
 - 工程：`retroUtils.test.ts`（24 tests：各類指標／觀察規則／明細分組／匯出組裝／空報告）— 全數 **167 tests passed**
+
+### 🗓️ 20261229 — 介面風格切換：經典 ↔ 紙墨編輯風
+
+- **動機**：用戶選定「紙墨編輯風」美化方案，但心情會變——做成**可一鍵切換、可換回**的風格層，而非單向改版
+- **架構（零元件改動）**：Tailwind v4 把每個 utility 編譯成 CSS 變數（`var(--color-*)`／`var(--radius-*)`／`var(--shadow-*)`）→ `index.css` 加 `html[data-style="paper"]` token 重映射層：暖紙中性色階（gray-50→#fbf8f2 紙底、gray-900→墨色）、blue 家族內移為墨藍（#3d5a80，進行中仍是藍系）、襯線字體（Noto Serif TC，僅 paper 模式注入 webfont、離線 fallback Songti TC）、方角化、陰影壓平；classic（無屬性）完全不受影響
+- **與深淺主題正交**：paper+light＝日讀紙、paper+dark＝夜讀紙（暖深紙 #1c1913）；`utils/styleMode.ts`（localStorage['kanban_style'] + `kanban:style-change` 事件 + useStyle hook，鏡像 theme.ts 模式）、index.html pre-paint 腳本防閃、右下角 StyleToggle 浮動鈕（顯示當前風格：紙／原）
+- **狀態色紅線**：黃/橘/綠/紫語義與今日標記紅在四組合恆定（回歸測試鎖定）；甘特圖「優先級飽和度」色階不動
+- **Gantt SVG 調色盤**：`utils/ganttPalette.ts` 純函式（style × theme 四組合）——GanttPage 17 處硬編碼 `dk ?` 三元全部改指 `pal.*`；classic 值鎖定為原硬編碼 hex（回歸測試保護 → classic 模式零視覺變化）；paper 值與 token 層對齊（進行中墨藍 #3D5A80、夜讀紙提亮 #5B7EA6）
+- 工程：`ganttPalette.test.ts`（7 tests：classic 雙主題鎖定、paper 差異、狀態語義紅線、進行中藍系內移、今日紅恆定、四組合 hex 完整性）— 全數 **174 tests passed**
 
 ---
 

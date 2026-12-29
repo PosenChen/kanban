@@ -10,7 +10,7 @@
 | 📅 **专案启动** | 2026-08-22 |
 | 🔄 **最新版本** | 2026-12-29 |
 | 📦 **技术架构** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **单元测试** | Vitest（167 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、store 流程） |
+| 🧪 **单元测试** | Vitest（174 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、store 流程） |
 | 🐙 **原始码** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **资料备份仓库** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -43,6 +43,7 @@
 | **复盘（/retro）** | 选定期间（最近7天/30天/本月/上月/自定义）审视执行程度——待办完成率／准时率、专案计划vs实际延迟天数、活动／选题／流水帐／记帐摘要，附**规则式自动观察**（明文规则、非 AI）；资料合并 live＋退场（上个月完成的专案不会消失）；一键汇出 Markdown 复盘档案（总览＋明细＋观察＋资料附录＋复盘请求提示词）贴给 Hermes agent 做深度检讨与建议 |
 | **展开状态持久化** | 甘特图父子专案展开/收合状态存入 `localStorage`，跨页与重载保持 |
 | **深色模式** | Tailwind v4 class-based 暗色主题，light/dark/system 三档切换，浮动切换钮，pre-paint 防闪白 |
+| **界面风格切换** | 右下角浮动切换钮一键换肤：**经典**（默认，零变更）↔ **纸墨编辑风**（暖纸底＋衬线明体＋墨蓝强调＋方角细线＋压平阴影）；与深浅主题正交（paper+light＝日读纸、paper+dark＝夜读纸），存本机 `kanban_style`、pre-paint 防闪；Gantt SVG 色走 `ganttPalette` 纯函数四组合，classic 值回归测试锁定 |
 | **预设标签（快速选取）** | 设定页 🏷️ 可编辑各表单快速点选的候选：专案／活动（甘特图）、记帐、备忘、选题各一组；增删即生效、可一键还原预设，存本机 `kanban_tag_presets`、不上云端 |
 | **数据同步** | LocalStorage 本地储存 + GitHub API 云端备份；**自动上传**（3 秒去抖）＋**自动下载合并**（开站／切回视窗节流 30s）＋手动下载/上传 |
 | **同步防护（防误覆盖）** | 本地空＋云端非空 → **自动跳过上传**（绝不把云端清空）；sha 冲突侦测（其他装置先改 → 409 中止并提示先下载合并）；手动上传前确认框显示**本地/云端六档笔数比对**；上传失败如实报错；`kanban-data` 仓库 Actions **每日快照** `backups/YYYYMMDD/` 保留 90 天 |
@@ -58,7 +59,7 @@
 - **样式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自绘 SVG 甘特图（不依赖 frappe-gantt 渲染元件）
 - **状态管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驱动重绘
 - **数据持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **单元测试**: Vitest（22 test files / 167 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、store 整合流程）
+- **单元测试**: Vitest（23 test files / 174 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -74,7 +75,7 @@ kanban/
 ├── requirements.md           # 需求规格书 + Roadmap
 ├── .github/workflows/deploy.yml  # GitHub Actions CI/CD（Node 20 + npm ci → build → Pages）
 └── src/
-    ├── App.tsx               # 主应用路由（/ 今日仪表板 /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings）+ 全域 ThemeToggle
+    ├── App.tsx               # 主应用路由（/ 今日仪表板 /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings）+ 全域 ThemeToggle / StyleToggle
     ├── main.tsx
     ├── types/
     │   └── project.ts        # 资料型别 (Project, Milestone, Todo, Routine, LedgerEntry, Memo, Topic, ProjectTemplate) + 状态/优先级设定
@@ -96,6 +97,9 @@ kanban/
     ├── utils/
     │   ├── dateUtils.ts        # 日期工具函数
     │   ├── theme.ts            # 主题管理（localStorage['kanban_theme'] + useTheme hook）
+    │   ├── styleMode.ts        # 界面风格管理（classic/paper：localStorage['kanban_style'] + data-style 属性 + useStyle hook）
+    │   ├── ganttPalette.ts    # Gantt SVG 调色盘纯函数（style × theme 四组合；classic 值回归锁定）
+    │   ├── ganttPalette.test.ts # Gantt 调色盘单元测试（7 tests）
     │   ├── routineUtils.ts     # 流水帐触发比对（三维度 OR）
     │   ├── routineUtils.test.ts    # 流水帐单元测试（9 tests）
     │   ├── archiveUtils.ts        # 退场判定纯函式（个别物件 / 父＋子孙群组，门槛日数）
@@ -124,7 +128,8 @@ kanban/
     │   ├── FilterBar.tsx       # 搜寻/筛选列
     │   ├── ProjectCard.tsx     # 看板卡片
     │   ├── ProjectForm.tsx     # 专案表单
-    │   └── ThemeToggle.tsx     # 深/浅主题浮动切换钮
+    │   ├── ThemeToggle.tsx     # 深/浅主题浮动切换钮
+    │   └── StyleToggle.tsx    # 经典/纸墨风格浮动切换钮
     ├── layouts/
     │   └── MainLayout.tsx      # 导航列
     └── pages/
@@ -497,6 +502,15 @@ npm run preview
 - **交接路径**：(a) 汇出 .md 贴进 Hermes 聊天（档尾自带复盘请求提示词＋原始资料附录，agent 免再抓 GitHub）；(b) 直接在聊天指定期间，Hermes 以 gh api 抓 `kanban-data` 仓库七个 JSON 自算（仓库私有、本机 gh auth 可读，已验证）
 - **UI**：`/retro` 页——期间预设按钮＋自定义区间、四张总览卡（完成率／准时率／专案延迟／期间净额）、自动观察清单、待办分组明细（✅准时／⏰延迟／🔴逾期未结／⬜尚未到期／✔无到期日完成）、专案计划vs实际表、其他类摘要、汇出按钮；TodayPage nav 加「📋 复盘」入口
 - 工程：`retroUtils.test.ts`（24 tests：各类指标／观察规则／明细分组／汇出组装／空报告）— 全数 **167 tests passed**
+
+### 🗓️ 20261229 — 界面风格切换：经典 ↔ 纸墨编辑风
+
+- **动机**：用户选定「纸墨编辑风」美化方案，但心情会变——做成**可一键切换、可换回**的风格层，而非单向改版
+- **架构（零组件改动）**：Tailwind v4 把每个 utility 编译成 CSS 变量（`var(--color-*)`／`var(--radius-*)`／`var(--shadow-*)`）→ `index.css` 加 `html[data-style="paper"]` token 重映射层：暖纸中性色阶（gray-50→#fbf8f2 纸底、gray-900→墨色）、blue 家族内移为墨蓝（#3d5a80，进行中仍是蓝系）、衬线字体（Noto Serif TC，仅 paper 模式注入 webfont、离线 fallback Songti TC）、方角化、阴影压平；classic（无属性）完全不受影响
+- **与深浅主题正交**：paper+light＝日读纸、paper+dark＝夜读纸（暖深纸 #1c1913）；`utils/styleMode.ts`（localStorage['kanban_style'] + `kanban:style-change` 事件 + useStyle hook，镜像 theme.ts 模式）、index.html pre-paint 脚本防闪、右下角 StyleToggle 浮动钮（显示当前风格：纸/原）
+- **状态色红线**：黄/橘/绿/紫语义与今日标记红在四组合恒定（回归测试锁定）；甘特图「优先级饱和度」色阶不动
+- **Gantt SVG 调色盘**：`utils/ganttPalette.ts` 纯函数（style × theme 四组合）——GanttPage 17 处硬编码 `dk ?` 三元全部改指 `pal.*`；classic 值锁定为原硬编码 hex（回归测试保护 → classic 模式零视觉变化）；paper 值与 token 层对齐（进行中墨蓝 #3D5A80、夜读纸提亮 #5B7EA6）
+- 工程：`ganttPalette.test.ts`（7 tests：classic 双主题锁定、paper 差异、状态语义红线、进行中蓝系内移、今日红恒定、四组合 hex 完整性）— 全数 **174 tests passed**
 
 ---
 

@@ -10,7 +10,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | 📅 **Started** | 2026-08-22 |
 | 🔄 **Latest Version** | 2026-12-29 |
 | 📦 **Stack** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **Unit Tests** | Vitest (167 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, store flows) |
+| 🧪 **Unit Tests** | Vitest (174 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, store flows) |
 | 🐙 **Source** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **Data Backup Repo** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data) (`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`) |
 
@@ -43,6 +43,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | **Retrospective (/retro)** | Pick a period (last 7/30 days, this/last month, custom) to review execution — todo completion & on-time rates, planned-vs-actual project delay days, milestone/topic/routine/ledger summaries, plus **rule-based auto-observations** (explicit rules, not AI); data merges live + archived (last month's completed projects don't vanish); one-click Markdown dossier export (summary + details + observations + data appendix + review prompt) for in-depth review by the Hermes agent |
 | **Expand-State Persistence** | Gantt parent/child expand/collapse state stored in `localStorage`, persists across pages and reloads |
 | **Dark Mode** | Tailwind v4 class-based dark theme, light/dark/system three-way toggle, floating button, pre-paint script prevents white flash |
+| **UI Style Toggle** | One-click switch (floating button, bottom-right): **Classic** (default, zero change) ↔ **Paper & Ink editorial** (warm paper background + serif type + ink-blue accent + square corners + flattened shadows); orthogonal to light/dark (paper+light = day paper, paper+dark = night paper); stored locally in `kanban_style`, pre-paint anti-flash; Gantt SVG colors go through the `ganttPalette` pure function (4 combos), classic values regression-locked |
 | **Tag Presets (quick-pick)** | Settings 🏷️ lets you edit the quick-pick candidates per form: project/activity (Gantt), ledger, memo, topic — one group each; add/remove takes effect immediately, one-click reset to defaults, stored locally in `kanban_tag_presets`, not uploaded |
 | **Data Sync** | LocalStorage local storage + GitHub API cloud backup; **auto-upload** (3s debounce) + **auto-download-merge** (on open / refocus, throttled 30s) + manual download/upload |
 | **Sync Guard (prevent overwrite)** | Local empty + cloud non-empty → **auto-skip upload** (never wipe the cloud); sha conflict detection (another device changed it first → 409 abort and prompt to download-merge first); manual upload shows a **local/cloud per-file count comparison** in the confirm dialog; upload failures reported as-is; the `kanban-data` repo's Actions take a **daily snapshot** to `backups/YYYYMMDD/` retained 90 days |
@@ -58,7 +59,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 - **Styling**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + hand-rolled SVG Gantt chart (does not depend on the frappe-gantt render component)
 - **State Management**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent-driven re-render
 - **Data Persistence**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **Unit Tests**: Vitest (22 test files / 167 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, store integration flows)
+- **Unit Tests**: Vitest (23 test files / 174 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, store integration flows)
 - **Deploy**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -74,7 +75,7 @@ kanban/
 ├── requirements.md           # requirements spec + Roadmap
 ├── .github/workflows/deploy.yml  # GitHub Actions CI/CD (Node 20 + npm ci → build → Pages)
 └── src/
-    ├── App.tsx               # main app routes (/ today dashboard /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings) + global ThemeToggle
+    ├── App.tsx               # main app routes (/ today dashboard /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings) + global ThemeToggle / StyleToggle
     ├── main.tsx
     ├── types/
     │   └── project.ts        # data types (Project, Milestone, Todo, Routine, LedgerEntry, Memo, Topic, ProjectTemplate) + status/priority config
@@ -96,6 +97,9 @@ kanban/
     ├── utils/
     │   ├── dateUtils.ts        # date utility functions
     │   ├── theme.ts            # theme management (localStorage['kanban_theme'] + useTheme hook)
+    │   ├── styleMode.ts        # UI style management (classic/paper: localStorage['kanban_style'] + data-style attribute + useStyle hook)
+    │   ├── ganttPalette.ts    # Gantt SVG palette pure function (style × theme, 4 combos; classic values regression-locked)
+    │   ├── ganttPalette.test.ts # Gantt palette unit tests (7 tests)
     │   ├── routineUtils.ts     # routine trigger matching (three-dimension OR)
     │   ├── routineUtils.test.ts    # routine unit tests (9 tests)
     │   ├── archiveUtils.ts        # archiving pure functions (single item / parent+descendants group, threshold days)
@@ -124,7 +128,8 @@ kanban/
     │   ├── FilterBar.tsx       # search/filter row
     │   ├── ProjectCard.tsx     # kanban card
     │   ├── ProjectForm.tsx     # project form
-    │   └── ThemeToggle.tsx     # dark/light floating toggle
+    │   ├── ThemeToggle.tsx     # dark/light floating toggle
+    │   └── StyleToggle.tsx    # classic/paper style floating toggle
     ├── layouts/
     │   └── MainLayout.tsx      # navigation bar
     └── pages/
@@ -493,6 +498,15 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **Handoff paths**: (a) export the .md and paste into a Hermes chat (the file carries the review-request prompt + raw data appendix, so the agent needs no GitHub access); (b) name a period in chat and the Hermes agent fetches the seven JSONs from the private `kanban-data` repo via gh api and computes itself (verified readable with local gh auth)
 - **UI**: `/retro` page — period presets + custom range, four metric cards (completion / on-time / project delay / period net), observations list, grouped todo details (✅ on-time / ⏰ late / 🔴 open-overdue / ⬜ upcoming / ✔ done-no-due), planned-vs-actual project table, other-kinds summary, export button; "📋 Retrospective" nav pill added to TodayPage
 - Engineering: `retroUtils.test.ts` (24 tests: per-kind metrics / observation rules / detail grouping / dossier assembly / empty report) — **167 tests passing** overall
+
+### 🗓️ 2026-12-29 — UI style toggle: Classic ↔ Paper & Ink editorial
+
+- **Why**: the user picked the "paper & ink editorial" redesign but moods change — built as a **one-click switchable, reversible** style layer instead of a one-way rework
+- **Architecture (zero component edits)**: Tailwind v4 compiles every utility to CSS variables (`var(--color-*)` / `var(--radius-*)` / `var(--shadow-*)`) → `index.css` gains an `html[data-style="paper"]` token-remap layer: warm-paper neutral scale (gray-50→#fbf8f2 page, gray-900→ink), the blue family shifted inward to ink blue (#3d5a80 — in-progress is still "blue"), serif type (Noto Serif TC; webfont injected only in paper mode, offline fallback Songti TC), squared corners, flattened shadows; classic (no attribute) is completely unaffected
+- **Orthogonal to light/dark**: paper+light = day paper, paper+dark = night paper (warm dark #1c1913); `utils/styleMode.ts` (localStorage['kanban_style'] + `kanban:style-change` event + useStyle hook, mirroring theme.ts), pre-paint script in index.html prevents flash, StyleToggle floating button bottom-right (shows the current style: 紙/原)
+- **Status-color red line**: yellow/orange/green/purple semantics and the today-marker red stay constant across all four combos (regression-locked); the Gantt "priority saturation" scale is untouched
+- **Gantt SVG palette**: `utils/ganttPalette.ts` pure function (style × theme, 4 combos) — GanttPage's 17 hardcoded `dk ?` ternaries now read `pal.*`; classic values are locked to the original hardcoded hex (regression tests → zero visual change in classic); paper values align with the token layer (in-progress ink blue #3D5A80, brightened to #5B7EA6 on night paper)
+- Engineering: `ganttPalette.test.ts` (7 tests: classic light/dark locks, paper divergence, status-semantics red line, in-progress blue shift, today-red constant, hex completeness across combos) — **174 tests passing** overall
 
 ---
 
