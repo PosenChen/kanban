@@ -9,6 +9,8 @@ import { getActiveRoutines, isDoneToday, todayStr } from '@/utils/routineUtils'
 import { nextIdAfter } from '@/utils/reorderUtils'
 import { useDragReorder } from '@/hooks/useDragReorder'
 import { useTheme } from '@/utils/theme'
+import { useStyle } from '@/utils/styleMode'
+import { ganttPalette } from '@/utils/ganttPalette'
 import ProjectForm from '@/components/ProjectForm'
 
 // ── Constants ──
@@ -110,6 +112,9 @@ interface DayHeader {
 function GanttPage() {
   const [theme] = useTheme()
   const dk = theme === 'dark'
+  const [style] = useStyle()
+  // SVG 表面色調色盤：style × theme 四組合（classic 值锁定原硬編碼，回归测试保护）
+  const pal = ganttPalette(style, dk)
   const navigate = useNavigate()
   const { projects, add, update, remove, moveProjectUp, moveProjectDown } = useProjects()
   const [milestones, setMilestones] = useState<Milestone[]>(() => projectStore.getMilestones())
@@ -590,14 +595,8 @@ function GanttPage() {
     return idx >= 0 ? idx * DAY_WIDTH : 0
   }, [dateHeaders])
 
-  // Status colors (full saturation = high priority)
-  const statusColorMap: Record<string, string> = {
-    preparation: '#FBBF24',
-    in_progress: '#3B82F6',
-    waiting: '#F97316',
-    completed: '#10B981',
-    milestone: '#A855F7',
-  }
+  // Status colors (full saturation = high priority) — from the style-aware palette
+  const statusColorMap = pal.statusColors
 
   // Scroll helpers
   const handleScrollLeft = useCallback(() => {
@@ -765,7 +764,7 @@ function GanttPage() {
 
   // ── Gantt bar render helper ──
   const renderBar = (project: Project, yPos: number, rowHeight: number) => {
-    const baseColor = statusColorMap[project.status] || '#3B82F6'
+    const baseColor = statusColorMap[project.status] || pal.statusColors.in_progress
     const startMs = localDate(project.start_date).getTime()
     const endMs = localDate(project.end_date).getTime()
     const viewStartMs = localDate(viewStart).getTime()
@@ -990,7 +989,7 @@ function GanttPage() {
 
         {/* Priority saturation legend: same saturations as rendered bars */}
         <div className="flex items-center gap-3 flex-wrap">
-            {([['#3B82F6', '進行中'], ['#F97316', '等待中'], ['#10B981', '已完成']] as const).map(([hex, label]) => (
+            {([[pal.statusColors.in_progress, '進行中'], [pal.statusColors.waiting, '等待中'], [pal.statusColors.completed, '已完成']] as const).map(([hex, label]) => (
               <span key={hex} className="flex items-center gap-1 text-xs">
                 <span className="flex gap-px">
                   {LEGEND_SATURATIONS.map(s => (
@@ -1023,7 +1022,7 @@ function GanttPage() {
           {/* ══════════ FROZEN LEFT SIDEBAR (HTML, never scrolls) ══════════ */}
           <div
             className="absolute left-0 top-0 bg-white dark:bg-gray-800 overflow-hidden z-10"
-            style={{ width: SIDEBAR_WIDTH, height: totalGanttHeight + HEADER_HEIGHT, borderRight: `1px solid ${dk ? '#374151' : '#e5e7eb'}` }}
+            style={{ width: SIDEBAR_WIDTH, height: totalGanttHeight + HEADER_HEIGHT, borderRight: `1px solid ${pal.sidebarBorder}` }}
           >
             {/* Date header row — no month/day numbers, just a thin strip */}
             <div
@@ -1039,7 +1038,7 @@ function GanttPage() {
             {/* Milestone label row */}
             <div
               className="flex items-center border-b border-purple-200 dark:border-purple-900"
-              style={{ height: MILESTONE_ROW_HEIGHT, backgroundColor: dk ? '#2e1065' : '#faf5ff' }}
+              style={{ height: MILESTONE_ROW_HEIGHT, backgroundColor: pal.milestoneRowBg }}
             >
               <span className="flex-1 px-1 text-[9px] text-purple-600 font-medium truncate">活動</span>
               <div className="w-[42px] flex-shrink-0"></div>
@@ -1085,7 +1084,7 @@ function GanttPage() {
                     className={`flex items-center ${projDropAfter
                       ? 'border-b-2 border-b-blue-500'
                       : 'border-b border-gray-100 dark:border-gray-700'} ${projDropBefore ? 'border-t-2 border-t-blue-500' : ''} cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-950 select-none ${projDnd.draggingId === project.id ? 'opacity-40' : ''}`}
-                    style={{ height: rowHeight, backgroundColor: bgEven ? (dk ? '#1f2937' : '#ffffff') : (dk ? '#111827' : '#fafafa') }}
+                    style={{ height: rowHeight, backgroundColor: bgEven ? pal.rowEven : pal.rowOdd }}
                     onClick={() => handleProjectClick(project.id)}
                   >
                     {/* Project name — CSS text-overflow: ellipsis guarantees no overflow */}
@@ -1159,19 +1158,19 @@ function GanttPage() {
               onPointerCancel={onSvgPointerUp}
             >
               {/* Date header background */}
-              <rect x={0} y={0} width={totalWidth} height={HEADER_HEIGHT} fill={dk ? '#1f2937' : '#f9fafb'} />
+              <rect x={0} y={0} width={totalWidth} height={HEADER_HEIGHT} fill={pal.headerBg} />
 
               {/* Date columns */}
               {dateHeaders.map((h, i) => {
                 const xPos = i * DAY_WIDTH
                 const isWeekend = h.dayOfWeek === 0 || h.dayOfWeek === 6
-                const bgColor = isWeekend ? (dk ? '#111827' : '#f3f4f6') : (dk ? '#1f2937' : '#fff')
+                const bgColor = isWeekend ? pal.headerWeekendBg : pal.headerCellBg
                 return (
                   <g key={`col-${i}`}>
                     <rect x={xPos} y={0} width={DAY_WIDTH} height={HEADER_HEIGHT} fill={bgColor} />
                     <line
                       x1={xPos} y1={0} x2={xPos} y2={HEADER_HEIGHT}
-                      stroke={h.isMonthStart ? (dk ? '#4b5563' : '#d1d5db') : (dk ? '#374151' : '#e5e7eb')}
+                      stroke={h.isMonthStart ? pal.gridLineMonthStart : pal.gridLine}
                       strokeWidth={h.isMonthStart ? 1.5 : 0.5}
                     />
                     {/* Day number centered in column — red for today */}
@@ -1179,7 +1178,7 @@ function GanttPage() {
                       x={xPos + DAY_WIDTH / 2}
                       y={16}
                       textAnchor="middle"
-                      fill={h.isToday ? '#ef4444' : (dk ? '#9ca3af' : '#4b5563')}
+                      fill={h.isToday ? pal.headerTodayText : pal.headerText}
                       fontSize="8"
                     >
                       {h.dayNum}
@@ -1190,7 +1189,7 @@ function GanttPage() {
                         x={xPos}
                         y={HEADER_HEIGHT - 4}
                         textAnchor="start"
-                        className="font-bold" fill={dk ? '#60a5fa' : '#2563eb'}
+                        className="font-bold" fill={pal.monthLabel}
                         fontSize="8"
                       >
                         {h.month}/{h.dayNum}
@@ -1211,7 +1210,7 @@ function GanttPage() {
               <rect
                 x={0} y={HEADER_HEIGHT}
                 width={totalWidth} height={MILESTONE_ROW_HEIGHT}
-                fill={dk ? '#2e1065' : '#faf5ff'}
+                fill={pal.milestoneRowBg}
               />
               {filteredMilestones.map((m) => {
                 const startIdx = dateHeaders.findIndex(h => h.dateStr === m.start_date)
@@ -1271,7 +1270,7 @@ function GanttPage() {
                     <rect
                       x={0} y={row.y}
                       width={totalWidth} height={row.h}
-                      fill={idx % 2 === 0 ? (dk ? '#1f2937' : '#ffffff') : (dk ? '#111827' : '#fafafa')}
+                      fill={idx % 2 === 0 ? pal.rowEven : pal.rowOdd}
                       onClick={() => handleProjectClick(project.id)}
                       style={{ cursor: 'pointer' }}
                     />
@@ -1289,8 +1288,8 @@ function GanttPage() {
                           x={cx - 4} y={cy - 4}
                           width={8} height={8} rx={1.5}
                           transform={`rotate(45 ${cx} ${cy})`}
-                          fill={desaturate(statusColorMap[mc.status] || '#3B82F6', PRIORITY_SATURATIONS[mc.priority] ?? 100, dk)}
-                          stroke={dk ? '#111827' : '#ffffff'}
+                          fill={desaturate(statusColorMap[mc.status] || pal.statusColors.in_progress, PRIORITY_SATURATIONS[mc.priority] ?? 100, dk)}
+                          stroke={pal.diamondStroke}
                           strokeWidth={1}
                           opacity={0.95}
                           className="cursor-pointer"
@@ -1320,13 +1319,13 @@ function GanttPage() {
                 <g pointerEvents="none">
                   <rect
                     x={drag.newX} y={drag.barY} width={drag.newW} height={drag.barH} rx={3}
-                    fill={dk ? '#60a5fa' : '#3b82f6'} opacity={0.35}
-                    stroke="#2563eb" strokeWidth={1} strokeDasharray="4 2"
+                    fill={pal.dragGhostFill} opacity={0.35}
+                    stroke={pal.dragGhostStroke} strokeWidth={1} strokeDasharray="4 2"
                   />
                   <text
                     x={drag.newX + 4} y={drag.barY + 11}
                     fontSize="8" fontWeight="600"
-                    fill={dk ? '#bfdbfe' : '#1d4ed8'}
+                    fill={pal.dragGhostText}
                   >
                     {`${addDays(viewStart, Math.round(drag.newX / DAY_WIDTH))} ~ ${addDays(viewStart, Math.round((drag.newX + drag.newW) / DAY_WIDTH) - 1)}`}
                   </text>
