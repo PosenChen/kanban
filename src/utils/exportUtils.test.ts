@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { collectSubtree, buildTemplate, remapAndShift, isProjectTemplate } from './exportUtils'
+import { collectSubtree, buildTemplate, remapAndShift, isProjectTemplate, sortByStartDate, buildWordHtml } from './exportUtils'
 import type { Project } from '@/types/project'
 
 const P = (o: Partial<Project>): Project => ({
@@ -62,5 +62,51 @@ describe('isProjectTemplate', () => {
     expect(isProjectTemplate([{ id: 'x' }])).toBe(false)
     expect(isProjectTemplate({ kind: 'other', projects: [] })).toBe(false)
     expect(isProjectTemplate(null)).toBe(false)
+  })
+})
+
+describe('sortByStartDate（20261228 報告排序需求）', () => {
+  it('依開始日期升序排列', () => {
+    const sorted = sortByStartDate([
+      P({ id: 'c', start_date: '2026-05-01' }),
+      P({ id: 'a', start_date: '2026-01-01' }),
+      P({ id: 'b', start_date: '2026-03-01' }),
+    ])
+    expect(sorted.map(p => p.id)).toEqual(['a', 'b', 'c'])
+  })
+  it('相同開始日期以結束日期、再 sort_order 決定順序', () => {
+    const sorted = sortByStartDate([
+      P({ id: 'x2', start_date: '2026-01-01', end_date: '2026-02-01', sort_order: 1 }),
+      P({ id: 'x1', start_date: '2026-01-01', end_date: '2026-01-15', sort_order: 0 }),
+      P({ id: 'x3', start_date: '2026-01-01', end_date: '2026-01-15', sort_order: 2 }),
+    ])
+    expect(sorted.map(p => p.id)).toEqual(['x1', 'x3', 'x2'])
+  })
+  it('回傳新陣列、不更動原陣列', () => {
+    const input = [P({ id: 'b', start_date: '2026-02-01' }), P({ id: 'a', start_date: '2026-01-01' })]
+    sortByStartDate(input)
+    expect(input.map(p => p.id)).toEqual(['b', 'a'])
+  })
+})
+
+describe('匯出內容依開始日期排序', () => {
+  it('buildWordHtml 表格列依開始日期排序（DFS 順序≠日期時）', () => {
+    const root = P({ id: 'root', name: '年度採購', start_date: '2026-03-01', end_date: '2026-03-31' })
+    const subtree = [
+      root,
+      P({ id: 'late', parent_id: 'root', name: '後發包', start_date: '2026-03-20', end_date: '2026-03-25' }),
+      P({ id: 'early', parent_id: 'root', name: '先發包', start_date: '2026-03-05', end_date: '2026-03-10' }),
+    ]
+    const html = buildWordHtml(root, subtree)
+    expect(html.indexOf('先發包')).toBeLessThan(html.indexOf('後發包'))
+  })
+  it('buildTemplate 的 projects 依開始日期排序', () => {
+    const t2 = [
+      P({ id: 'r', name: 'r', start_date: '2026-03-01', end_date: '2026-03-31' }),
+      P({ id: 'late', parent_id: 'r', name: 'late', start_date: '2026-03-20', end_date: '2026-03-25' }),
+      P({ id: 'early', parent_id: 'r', name: 'early', start_date: '2026-03-05', end_date: '2026-03-10' }),
+    ]
+    const t = buildTemplate(t2, 'r', new Date(2026, 7, 31))
+    expect(t.projects.map(p => p.id)).toEqual(['r', 'early', 'late'])
   })
 })

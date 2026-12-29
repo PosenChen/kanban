@@ -37,7 +37,7 @@ function daysBetween(from: string, to: Date): number {
   return Math.round((to.getTime() - parseYMD(from).getTime()) / 86400000)
 }
 
-/** 由專案子樹組裝模板；anchor_start = 子樹最早開始日期 */
+/** 由專案子樹組裝模板；anchor_start = 子樹最早開始日期；projects 依開始日期排序（報告需求 20261228） */
 export function buildTemplate(all: Project[], rootId: string, now: Date = new Date()): ProjectTemplate {
   const subtree = collectSubtree(all, rootId)
   const anchor = subtree.reduce((min, p) => (p.start_date < min ? p.start_date : min), subtree[0].start_date)
@@ -46,8 +46,16 @@ export function buildTemplate(all: Project[], rootId: string, now: Date = new Da
     version: 1,
     exported_at: now.toISOString(),
     anchor_start: anchor,
-    projects: subtree,
+    projects: sortByStartDate(subtree),
   }
+}
+
+/** 依開始日期升序（tie-break：結束日期 → sort_order）；回傳新陣列，不更動原陣列 */
+export function sortByStartDate(list: Project[]): Project[] {
+  return [...list].sort((a, b) =>
+    a.start_date.localeCompare(b.start_date) ||
+    a.end_date.localeCompare(b.end_date) ||
+    (a.sort_order ?? 0) - (b.sort_order ?? 0))
 }
 
 /**
@@ -104,7 +112,7 @@ export function buildWordHtml(root: Project, subtree: Project[]): string {
     }
     return d
   }
-  const rows = subtree.map(p => {
+  const rows = sortByStartDate(subtree).map(p => {
     const indent = p.id === root.id ? '<b>' : '　'.repeat(depthOf(p.id))
     const close = p.id === root.id ? '</b>' : ''
     return `<tr><td>${indent}${esc(p.name)}${close}</td><td>${p.start_date}</td><td>${p.end_date}</td><td>${p.progress}%</td><td>${prioLabel[p.priority] || p.priority}</td><td>${statusLabel[p.status] || p.status}</td></tr>`
