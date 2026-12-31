@@ -8,7 +8,7 @@
 |------|------|
 | 🌐 **部署站點** | [posenchen.github.io/kanban](https://posenchen.github.io/kanban/) |
 | 📅 **專案啟動** | 2026-08-22 |
-| 🔄 **最新版本** | 2026-12-29 |
+| 🔄 **最新版本** | 2027-01-01 |
 | 📦 **技術架構** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
 | 🧪 **單元測試** | Vitest（174 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、**覆盤指標/規則觀察**、**風格切換/Gantt 調色盤**、store 流程） |
 | 🐙 **原始碼** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
@@ -23,16 +23,15 @@
 | **今日儀表板（登陸頁）** | `/` 一開站即「今日」：左欄今日待辦（**逾期紅徽章→今天到期→流水帳→今日專案/活動**＋快速新增待辦預設今天到期），右欄今日已完成（待辦/流水帳/專案，可收合、狀態持久化）；聚合邏輯走 `todayUtils.buildTodayBoard` 純函式（18 tests，父專案不進清單），甘特圖搬至 `/gantt` |
 | **甘特圖視圖** | 凍結式側欄 + 可滾動 SVG 時間軸（左右逐列鎖定對齊）、父/子專案分層展開、里程碑菱形◆、今日醒目標示、活動列隨機穩定色 |
 | **甘特圖拖曳編輯** | 直接拖曳色塊/活動條移動日期、左右邊緣手柄縮放長短；幽靈預覽（ghost preview）、逐日吸附（day-snap）、點擊/拖曳安全區分 |
-| **優先級飽和度色階** | 色塊**一律**依優先級飽和度 100/72/45 分級（20260905 起常駐，原開關已移除），圖例常顯；淺色模式自動夾取亮度保證白字對比 |
-| **看板視圖** | 四欄式（準備中 / 等待中 / 進行中 / 已完成），專案卡片含優先級標籤、剩餘天數 |
+| **看板視圖** | 四欄式（準備中 / 等待中 / 進行中 / 已完成），專案卡片含剩餘天數 |
 | **日曆視圖** | 按日期檢視當天專案與活動；手機單欄堆疊、桌面（≥768px）三欄並排（待辦 / 專案 / 活動） |
 | **專案詳細頁** | 子專案管理、實際進度標記；**匯出選單**：JSON 專案模板（含子樹）/ Word 文件（.doc）/ **PowerPoint 簡報（.pptx）**——封面＋執行摘要統計卡＋已完成項目＋明細表，全部依開始日期排序，向長官報告直接用 |
 | **流水帳（日常例行事）** | 總覽頁 📒 流水帳彈窗：依**星期 / 月內日 / 標籤**三維度觸發（同維度 OR、跨維度 OR、全空不出現），每日勾選打勾（隔天自動失效），CRUD + GitHub 同步（`routines.json`） |
 | **專案模板匯入** | 匯出含子樹的模板 JSON（`anchor_start` 記 workflow 起點）；匯入自動偵測模板 → 發新 ID、父連重掛、日期**重錨定至今日**、狀態重置準備中，附加不覆蓋（每年固定專案一鍵重用） |
 | **活動管理** | 可新增/編輯/刪除活動，支援**跨天日期範圍**（同名且日期相鄰自動合併）、標籤篩選、甘特圖色塊顯示 |
-| **待辦事項** | 名稱/優先級/說明/**到期日**，CRUD 操作，完成狀態標記（**自動蓋 `completed_date` 完成戳**），▲▼ 排序＋拖曳；甘特側欄日期徽章（逾期紅/今天橘/日期灰）；今日儀表板聚合逾期/今天到期/今日完成 |
+| **待辦事項** | 名稱/說明/**到期日**，CRUD 操作，完成狀態標記（**自動蓋 `completed_date` 完成戳**），▲▼ 排序＋拖曳；甘特側欄日期徽章（逾期紅/今天橘/日期灰）；今日儀表板聚合逾期/今天到期/今日完成 |
 | **自動退場（檔案庫）** | 完成逾期的專案群組／活動／待辦自動退場（預設 14 天，設定頁可調 `kanban_archive_days`），總覽全數過濾；`/archive` 頁按月分組，一鍵還原（專案自動補還祖先鏈）或確認後永久刪除，**絕不自動刪除資料** |
-| **搜尋與篩選** | 全文搜尋 + 狀態/優先級/標籤多條件篩選；優先級篩選**同步過濾待辦清單**，空結果顯示篩選提示 |
+| **搜尋與篩選** | 全文搜尋 + 狀態/標籤多條件篩選，空結果顯示篩選提示 |
 | **標籤快速選取** | 專案/活動表單移除預填標籤，改由「工作 / 採購 / 上課…」快速選取按鈕選標籤 |
 | **專案複製** | 一鍵深層複製專案與所有子孫，名稱自動加 `Q` 後綴 |
 | **排序功能** | 父專案、子專案、待辦事項皆可 ▲▼ 重排；凍結側欄與待辦清單首尾智能隱藏箭頭 |
@@ -78,7 +77,7 @@ kanban/
     ├── App.tsx               # 主應用路由（/ 今日儀表板 /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings）+ 全域 ThemeToggle / StyleToggle
     ├── main.tsx
     ├── types/
-    │   └── project.ts        # 資料型別 (Project, Milestone, Todo, Routine, LedgerEntry, Memo, Topic, ProjectTemplate) + 狀態/優先級設定
+    │   └── project.ts        # 資料型別 (Project, Milestone, Todo, Routine, LedgerEntry, Memo, Topic, ProjectTemplate) + 狀態設定
     ├── data/
     │   ├── localStorageStore.ts  # Unified store：LocalStorage + GitHub API 同步（mergeById 合併/自動推送安全門）+ migration + 模板匯入 + 自動退場
     │   ├── sampleData.ts         # 示範資料（僅首次載入 seed；初始化期不自動推送上雲）
@@ -235,7 +234,6 @@ npm run preview
 | end_date | string | 結束日期 (YYYY-MM-DD，含末日) |
 | actual_start_date? / actual_end_date? | string | 實際開工/完工日期 |
 | status | ProjectStatus | 狀態：準備中/等待中/進行中/已完成 |
-| priority | ProjectPriority | 優先級：高/中/低 |
 | tags | string[] | 標籤陣列 |
 | archived_at? | string | 退場日（YYYY-MM-DD）；undefined = 仍在總覽 |
 | created_at / updated_at | string | ISO-8601 時間戳 |
@@ -257,7 +255,6 @@ npm run preview
 |------|------|------|
 | id | string | 唯一識別碼 |
 | name | string | 待辦名稱 |
-| priority | ProjectPriority | 優先級：高/中/低 |
 | sort_order | number | 排序權重（0 = 頂部） |
 | description? | string | 待辦說明 |
 | completed | boolean | 完成狀態 |
@@ -512,6 +509,14 @@ npm run preview
 - **Gantt SVG 調色盤**：`utils/ganttPalette.ts` 純函式（style × theme 四組合）——GanttPage 17 處硬編碼 `dk ?` 三元全部改指 `pal.*`；classic 值鎖定為原硬編碼 hex（回歸測試保護 → classic 模式零視覺變化）；paper 值與 token 層對齊（進行中墨藍 #3D5A80、夜讀紙提亮 #5B7EA6）
 - 工程：`ganttPalette.test.ts`（7 tests：classic 雙主題鎖定、paper 差異、狀態語義紅線、進行中藍系內移、今日紅恆定、四組合 hex 完整性）— 全數 **174 tests passed**
 
+### 🗓️ 20270101 — 移除「優先級」屬性
+
+- **動機**：使用者回饋——待辦與專案的優先級屬性實務上不太使用，移除以簡化資料模型與介面
+- **移除範圍**：`Project.priority`／`Todo.priority` 欄位與 `ProjectPriority` 型別、`PRIORITY_CONFIG`；甘特圖工具列優先級篩選下拉、**飽和度色階**（色塊改純狀態色、圖例由三段飽和度簡化為單色塊）、待辦側欄優先級圓點與徽章、待辦彈窗優先級下拉；今日頁快速新增優先級按鈕與清單徽章、每日頁優先級徽章；看板卡片／專案卡片／專案詳細頁優先級徽章、專案表單優先級下拉；Word 匯出優先級欄、PPT 明細表優先級欄（5→4 欄）；`store.filter()` 優先級參數；設定頁調色說明文字
+- **排序語意**：`todayUtils` 的 todosDueToday／projectsToday 由「高→低優先級」改依 `sort_order` 升冪；相關測試改斷言 sort_order
+- **零遷移**：舊資料（LocalStorage／雲端 JSON）殘留的 `priority` 欄位無害——spread 型 CRUD 原樣帶過、無人讀取；新資料不再寫入
+- 測試：174 全綠（todayUtils 3 條排序測試改寫為 sort_order 語意）
+
 ---
 
 ## 🗺️ Roadmap
@@ -540,4 +545,4 @@ MIT
 
 ---
 
-*最後更新：20261229*
+*最後更新：20270101*

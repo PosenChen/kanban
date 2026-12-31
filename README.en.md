@@ -8,7 +8,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 |------|------|
 | 🌐 **Live Demo** | [posenchen.github.io/kanban](https://posenchen.github.io/kanban/) |
 | 📅 **Started** | 2026-08-22 |
-| 🔄 **Latest Version** | 2026-12-29 |
+| 🔄 **Latest Version** | 2027-01-01 |
 | 📦 **Stack** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
 | 🧪 **Unit Tests** | Vitest (174 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, store flows) |
 | 🐙 **Source** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
@@ -23,16 +23,15 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | **Today Dashboard (landing page)** | `/` opens on "Today": left column today's todos (**overdue red badge → due today → routines → today's projects/activities** + quick-add defaulting to due today), right column done today (todos/routines/projects, collapsible, state persisted); aggregation via `todayUtils.buildTodayBoard` pure function (18 tests, parent projects excluded); Gantt moved to `/gantt` |
 | **Gantt Chart View** | Frozen sidebar + scrollable SVG timeline (left/right row-locked alignment), parent/child project expand/collapse, milestone diamonds ◆, today highlight, stable random color per activity row |
 | **Gantt Drag Editing** | Drag bars to move dates, edge handles to resize length; ghost preview, day-snap, click/drag safely distinguished |
-| **Priority Saturation Scale** | Bars are **always** colored by priority saturation 100/72/45 (always on since 20260905, the old toggle was removed), legend always visible; light mode auto-clamps brightness to keep white text readable |
-| **Kanban View** | Four columns (Preparing / Waiting / In Progress / Done); project cards show priority badge, days remaining |
+| **Kanban View** | Four columns (Preparing / Waiting / In Progress / Done); project cards show days remaining |
 | **Calendar View** | View a day's projects and activities; single stacked column on mobile, three side-by-side columns (Todos / Projects / Activities) on desktop (≥768px) |
 | **Project Detail Page** | Sub-project management, actual-dates marking; **export menu**: JSON project template (with subtree) / Word document (.doc) / **PowerPoint deck (.pptx)** — cover + summary stat cards + completed items + detail table, all sorted by start date; ready-made for management reporting |
 | **Routines (流水帳)** | 📒 routine popup on the overview page: triggered by **weekday / day-of-month / tag** (OR within a dimension, OR across dimensions, all-empty = never shown), daily check-off (auto-expires the next day), CRUD + GitHub sync (`routines.json`) |
 | **Project Template Import** | Export a template JSON with the full subtree (`anchor_start` records the workflow start); import auto-detects the template → new IDs, re-parented, dates **re-anchored to today**, status reset to Preparing, additive (not overwriting) (one-click reuse for annual recurring projects) |
 | **Activity Management** | Add/edit/delete activities, supports **multi-day ranges** (same name + adjacent dates auto-merge), tag filtering, shown as Gantt bars |
-| **Todos** | Name / priority / description / **due date**, CRUD, completion marking (**auto-stamped `completed_date`**), ▲▼ reorder + drag; Gantt sidebar date badges (overdue red / today orange / date gray); today dashboard aggregates overdue / due-today / done-today |
+| **Todos** | Name / description / **due date**, CRUD, completion marking (**auto-stamped `completed_date`**), ▲▼ reorder + drag; Gantt sidebar date badges (overdue red / today orange / date gray); today dashboard aggregates overdue / due-today / done-today |
 | **Auto-Archiving (Archive)** | Overdue-completed project groups / activities / todos auto-retire (default 14 days, adjustable via `kanban_archive_days` in Settings); overview filters all of them; `/archive` groups by month, one-click restore (projects re-attach their ancestor chain) or confirmed permanent delete, **never auto-deletes data** |
-| **Search & Filter** | Full-text search + multi-condition filter by status/priority/tag; priority filter **also filters the todo list**, empty results show a hint |
+| **Search & Filter** | Full-text search + multi-condition filter by status/tag; empty results show a hint |
 | **Tag Quick-Pick** | Project/activity forms drop the pre-filled tags in favor of one-tap quick-pick buttons ("Work / Purchase / Course…") |
 | **Project Copy** | One-click deep-copy of a project and all descendants, name auto-suffixed with `Q` |
 | **Reordering** | Parent projects, sub-projects, and todos all support ▲▼ reorder; frozen sidebar and todo list intelligently hide arrows at the ends |
@@ -78,7 +77,7 @@ kanban/
     ├── App.tsx               # main app routes (/ today dashboard /gantt /board /project/:id /daily/:date? /ledger /memo /topics /archive /settings) + global ThemeToggle / StyleToggle
     ├── main.tsx
     ├── types/
-    │   └── project.ts        # data types (Project, Milestone, Todo, Routine, LedgerEntry, Memo, Topic, ProjectTemplate) + status/priority config
+    │   └── project.ts        # data types (Project, Milestone, Todo, Routine, LedgerEntry, Memo, Topic, ProjectTemplate) + status config
     ├── data/
     │   ├── localStorageStore.ts  # Unified store: LocalStorage + GitHub API sync (mergeById / auto-push safety gate) + migration + template import + auto-archive
     │   ├── sampleData.ts         # sample data (seeded on first load only; not auto-pushed during init)
@@ -235,7 +234,6 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 | end_date | string | end date (YYYY-MM-DD, inclusive of the last day) |
 | actual_start_date? / actual_end_date? | string | actual start/finish dates |
 | status | ProjectStatus | status: preparing / waiting / in_progress / completed |
-| priority | ProjectPriority | priority: high / medium / low |
 | tags | string[] | tag array |
 | archived_at? | string | archive date (YYYY-MM-DD); undefined = still in overview |
 | created_at / updated_at | string | ISO-8601 timestamps |
@@ -257,7 +255,6 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 |------|------|------|
 | id | string | unique identifier |
 | name | string | todo name |
-| priority | ProjectPriority | priority: high / medium / low |
 | sort_order | number | sort weight (0 = top) |
 | description? | string | todo description |
 | completed | boolean | completion state |
@@ -508,6 +505,14 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **Gantt SVG palette**: `utils/ganttPalette.ts` pure function (style × theme, 4 combos) — GanttPage's 17 hardcoded `dk ?` ternaries now read `pal.*`; classic values are locked to the original hardcoded hex (regression tests → zero visual change in classic); paper values align with the token layer (in-progress ink blue #3D5A80, brightened to #5B7EA6 on night paper)
 - Engineering: `ganttPalette.test.ts` (7 tests: classic light/dark locks, paper divergence, status-semantics red line, in-progress blue shift, today-red constant, hex completeness across combos) — **174 tests passing** overall
 
+### 🗓️ 2027-01-01 — Removed the "priority" attribute
+
+- **Why**: user feedback — the priority attribute on todos and projects is barely used; removing it simplifies the data model and UI
+- **Removed**: `Project.priority` / `Todo.priority` fields, the `ProjectPriority` type and `PRIORITY_CONFIG`; the Gantt toolbar priority filter dropdown and the **saturation scale** (bars now use plain status colors, legend simplified from three saturation steps to one swatch), todo-sidebar priority dots/badges, todo-modal priority dropdown; today-page quick-add priority buttons and list badges, daily-page priority badges; kanban-card / project-card / project-detail priority badges, project-form priority dropdown; the Word export priority column and the PPT detail-table priority column (5→4 columns); the `store.filter()` priority parameter; the settings-page coloring note
+- **Sort semantics**: `todayUtils` todosDueToday / projectsToday now sort by `sort_order` ascending instead of high→low priority; related tests assert sort_order
+- **Zero migration**: leftover `priority` fields in old data (LocalStorage / cloud JSON) are harmless — spread-based CRUD passes them through and nothing reads them; new data no longer writes them
+- Tests: 174 passing (3 todayUtils sort tests rewritten to sort_order semantics)
+
 ---
 
 ## 🗺️ Roadmap
@@ -536,4 +541,4 @@ MIT
 
 ---
 
-*Last updated: 2026-12-29*
+*Last updated: 2027-01-01*
