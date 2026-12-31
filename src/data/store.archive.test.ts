@@ -38,7 +38,7 @@ describe('store archive flow', () => {
     const now = new Date().toISOString()
     const mk = (id: string, parent: string | null, status: string, s: string, e: string) =>
       ({ id, name: id, description: '', parent_id: parent, sort_order: 0, start_date: s, end_date: e,
-         status, priority: 'medium', tags: [],
+         status, tags: [],
          created_at: now, updated_at: now })
 
     localStorage.setItem('kanban_projects', JSON.stringify([
@@ -49,9 +49,9 @@ describe('store archive flow', () => {
       mk('mixed-child', 'mixed', 'in_progress', '2026-08-01', '2026-09-30'),
     ]))
     localStorage.setItem('kanban_todos', JSON.stringify([
-      { id: 't_old', name: '舊待辦', priority: 'medium', sort_order: 0, completed: true,
+      { id: 't_old', name: '舊待辦', sort_order: 0, completed: true,
         created_at: now, updated_at: '2026-08-10T00:00:00.000Z' },
-      { id: 't_open', name: '新待辦', priority: 'medium', sort_order: 1, completed: false,
+      { id: 't_open', name: '新待辦', sort_order: 1, completed: false,
         created_at: now, updated_at: now },
     ]))
     localStorage.setItem('kanban_milestones', JSON.stringify([]))

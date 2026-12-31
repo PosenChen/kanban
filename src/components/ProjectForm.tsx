@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { STATUS_CONFIG, type Project, type ProjectStatus } from '@/types/project'
-import { PRIORITY_CONFIG } from '@/types/project'
 import { getRemainingDays, getDaysDiff } from '@/utils/dateUtils'
 import { getTagPresets } from '@/utils/tagPresets'
 
@@ -20,7 +19,6 @@ function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStar
   const [startDate, setStartDate] = useState(editProject?.start_date || defaultStartDate || '')
   const [endDate, setEndDate] = useState(editProject?.end_date || defaultEndDate || '')
   const [status, setStatus] = useState<ProjectStatus>(editProject?.status || 'preparation')
-  const [priority, setPriority] = useState<'high' | 'medium' | 'low'>(editProject?.priority || 'medium')
   const [tagInput, setTagInput] = useState('')
   const [tags, setTags] = useState<string[]>(editProject?.tags || [])
   // 專案快速標籤：讀取設定頁可編輯的預設（每次開啟重新讀，改完即生效）
@@ -57,7 +55,6 @@ function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStar
       start_date: startDate,
       end_date: endDate,
       status,
-      priority,
       tags,
     })
   }
@@ -131,33 +128,19 @@ function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStar
             </div>
           </div>
 
-          {/* Status & Priority */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">狀態</label>
-              <select
-                value={status}
-                onChange={e => setStatus(e.target.value as ProjectStatus)}
-                className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-              >
-                <option value="preparation">準備中</option>
-                <option value="waiting">等待中</option>
-                <option value="in_progress">進行中</option>
-                <option value="completed">已完成</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">優先級</label>
-              <select
-                value={priority}
-                onChange={e => setPriority(e.target.value as 'high' | 'medium' | 'low')}
-                className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-              >
-                <option value="high">高</option>
-                <option value="medium">中</option>
-                <option value="low">低</option>
-              </select>
-            </div>
+          {/* Status */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">狀態</label>
+            <select
+              value={status}
+              onChange={e => setStatus(e.target.value as ProjectStatus)}
+              className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+            >
+              <option value="preparation">準備中</option>
+              <option value="waiting">等待中</option>
+              <option value="in_progress">進行中</option>
+              <option value="completed">已完成</option>
+            </select>
           </div>
 
           {/* Tags */}

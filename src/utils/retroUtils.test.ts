@@ -8,8 +8,8 @@ import type { Project, Todo, Milestone, Routine, Topic, LedgerEntry } from '@/ty
 const TODAY = '2026-06-15'
 const RANGE = { start: '2026-06-01', end: '2026-06-30' }
 
-const T = (o: Partial<Todo>): Todo => ({ id: 't', name: 'todo', priority: 'medium', sort_order: 0, completed: false, created_at: '', updated_at: '', ...o })
-const PJ = (o: Partial<Project>): Project => ({ id: 'p', name: 'proj', description: '', parent_id: null, sort_order: 0, start_date: '2026-06-01', end_date: '2026-06-30', status: 'preparation', priority: 'medium', tags: [], created_at: '', updated_at: '', ...o })
+const T = (o: Partial<Todo>): Todo => ({ id: 't', name: 'todo', sort_order: 0, completed: false, created_at: '', updated_at: '', ...o })
+const PJ = (o: Partial<Project>): Project => ({ id: 'p', name: 'proj', description: '', parent_id: null, sort_order: 0, start_date: '2026-06-01', end_date: '2026-06-30', status: 'preparation', tags: [], created_at: '', updated_at: '', ...o })
 const M = (o: Partial<Milestone>): Milestone => ({ id: 'm', name: 'act', start_date: '2026-06-01', end_date: '2026-06-01', tags: [], created_at: '', updated_at: '', ...o })
 const R = (o: Partial<Routine>): Routine => ({ id: 'r', name: 'routine', weekdays: [], monthDays: [], tags: [], sort_order: 0, created_at: '', updated_at: '', ...o })
 const TP = (o: Partial<Topic>): Topic => ({ id: 'tp', title: 'topic', tags: [], status: 'pool', sort_order: 0, added_date: '2026-06-01', created_at: '', updated_at: '', ...o })

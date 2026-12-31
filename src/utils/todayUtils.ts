@@ -9,15 +9,13 @@ export interface TodayBoard {
   routinesTodo: Routine[]      // 今日觸發 && 未勾選（sort_order 續用 getActiveRoutines 排序）
   routinesDone: Routine[]      // completed_date === today（只看勾選日，獨立於今日是否觸發）
   todosOverdue: Todo[]         // !completed && due_date < today（最逾期先）
-  todosDueToday: Todo[]        // !completed && due_date === today（高→低優先級，再 sort_order）
+  todosDueToday: Todo[]        // !completed && due_date === today（sort_order 升冪）
   todosDoneToday: Todo[]       // completed && completed_date === today（updated_at 新→舊）
   todosUndated: Todo[]         // !completed && 無 due_date（今日頁只顯示計數提示，不混入清單）
-  projectsToday: Project[]     // 橫跨今日 && 未完成 && 未退場 && 非父專案（只列實際執行的子專案；高→低優先級）
+  projectsToday: Project[]     // 橫跨今日 && 未完成 && 未退場 && 非父專案（只列實際執行的子專案；sort_order 升冪）
   projectsDoneToday: Project[] // status completed && (actual_end_date === today || fallback updated_at 今日)
   milestonesToday: Milestone[] // 橫跨今日 && 未退場（start 早的先）
 }
-
-const PRIORITY_ORDER: Record<Todo['priority'], number> = { high: 0, medium: 1, low: 2 }
 
 /** updated_at（ISO-8601, UTC）轉本地日期比對——與蓋戳語意一致（蓋戳用 todayStr 本地日） */
 function updatedOnToday(iso: string, today: string): boolean {
@@ -46,9 +44,7 @@ export function buildTodayBoard(
     .sort((a, b) => (a.due_date! < b.due_date! ? -1 : a.due_date! > b.due_date! ? 1 : 0))
   const todosDueToday = open
     .filter(t => t.due_date === today)
-    .sort((a, b) =>
-      PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] ||
-      (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
   const todosUndated = open
     .filter(t => t.due_date === undefined)
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
@@ -63,9 +59,7 @@ export function buildTodayBoard(
   const parentIds = new Set(live.map(p => p.parent_id).filter((x): x is string => x !== null))
   const projectsToday = live
     .filter(p => p.status !== 'completed' && p.start_date <= today && p.end_date >= today && !parentIds.has(p.id))
-    .sort((a, b) =>
-      PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority] ||
-      (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
   const projectsDoneToday = live
     .filter(p =>
       p.status === 'completed' &&

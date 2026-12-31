@@ -8,7 +8,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     start_date: '2026-09-01',
     end_date: '2027-02-28',
     status: 'preparation',
-    priority: 'high',
     tags: ['採購', '行政', '學校'],
   },
   {
@@ -18,7 +17,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     start_date: '2026-09-01',
     end_date: '2026-10-31',
     status: 'in_progress',
-    priority: 'high',
     tags: ['採購', '招標'],
   },
   {
@@ -28,7 +26,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     start_date: '2026-09-01',
     end_date: '2026-09-30',
     status: 'completed',
-    priority: 'medium',
     tags: ['採購', '法務'],
   },
   {
@@ -38,7 +35,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     start_date: '2026-09-15',
     end_date: '2026-10-15',
     status: 'in_progress',
-    priority: 'high',
     tags: ['採購', '財務'],
   },
   {
@@ -48,7 +44,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     start_date: '2026-11-01',
     end_date: '2027-01-20',
     status: 'in_progress',
-    priority: 'high',
     tags: ['考試', '學校'],
   },
   {
@@ -58,7 +53,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     start_date: '2026-12-01',
     end_date: '2027-03-15',
     status: 'preparation',
-    priority: 'medium',
     tags: ['學校', '申請'],
   },
   {
@@ -68,7 +62,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     start_date: '2026-08-01',
     end_date: '2027-06-30',
     status: 'in_progress',
-    priority: 'medium',
     tags: ['開發', '投資', '程式'],
   },
   {
@@ -78,7 +71,6 @@ export const SAMPLE_PROJECTS: Omit<Project, 'id' | 'created_at' | 'updated_at' |
     start_date: '2027-01-01',
     end_date: '2027-12-31',
     status: 'preparation',
-    priority: 'low',
     tags: ['教學', '影片', '經濟'],
   },
 ]

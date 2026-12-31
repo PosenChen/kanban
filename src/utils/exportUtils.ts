@@ -100,7 +100,6 @@ export function isProjectTemplate(data: unknown): data is ProjectTemplate {
 export function buildWordHtml(root: Project, subtree: Project[]): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const statusLabel: Record<string, string> = { preparation: '準備中', waiting: '等待中', in_progress: '進行中', completed: '已完成' }
-  const prioLabel: Record<string, string> = { high: '高', medium: '中', low: '低' }
   // 深度縮排：根 0、直接子 1、孫 2...（往上數到根）
   const depthOf = (id: string): number => {
     let d = 0
@@ -114,17 +113,17 @@ export function buildWordHtml(root: Project, subtree: Project[]): string {
   const rows = sortByStartDate(subtree).map(p => {
     const indent = p.id === root.id ? '<b>' : '　'.repeat(depthOf(p.id))
     const close = p.id === root.id ? '</b>' : ''
-    return `<tr><td>${indent}${esc(p.name)}${close}</td><td>${p.start_date}</td><td>${p.end_date}</td><td>${prioLabel[p.priority] || p.priority}</td><td>${statusLabel[p.status] || p.status}</td></tr>`
+    return `<tr><td>${indent}${esc(p.name)}${close}</td><td>${p.start_date}</td><td>${p.end_date}</td><td>${statusLabel[p.status] || p.status}</td></tr>`
   }).join('\n      ')
   return `\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
 <head><meta charset="utf-8"><title>${esc(root.name)}</title></head>
 <body style="font-family:'Microsoft JhengHei','PingFang TC',sans-serif">
   <h1>${esc(root.name)}</h1>
-  <p>期間：${root.start_date} ～ ${root.end_date}　優先級：${prioLabel[root.priority] || root.priority}</p>
+  <p>期間：${root.start_date} ～ ${root.end_date}</p>
   ${root.description ? `<p>${esc(root.description)}</p>` : ''}
   ${root.tags.length ? `<p>標籤：${root.tags.map(t => `#${esc(t)}`).join('  ')}</p>` : ''}
   <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse">
-    <tr><th>專案</th><th>開始</th><th>結束</th><th>優先級</th><th>狀態</th></tr>
+    <tr><th>專案</th><th>開始</th><th>結束</th><th>狀態</th></tr>
       ${rows}
   </table>
 </body></html>`

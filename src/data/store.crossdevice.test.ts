@@ -49,7 +49,7 @@ beforeAll(async () => {
 describe('跨裝置同步：下載合併刷新同 ID 狀態（B 裝置視角）', () => {
   it('待辦 completed 由雲端較新值刷新（舊 bug 會保留 false）', async () => {
     // B 本地：舊的未勾選（今日凌晨 01:00）
-    const localTodo = { id: 'tA', name: '交報告', completed: false, priority: 'high', sort_order: 0, created_at: iso(0), updated_at: iso(1) }
+    const localTodo = { id: 'tA', name: '交報告', completed: false, sort_order: 0, created_at: iso(0), updated_at: iso(1) }
     localStorage.setItem('kanban_todos', JSON.stringify([localTodo]))
     projectStore.sync()
 
@@ -60,7 +60,7 @@ describe('跨裝置同步：下載合併刷新同 ID 狀態（B 裝置視角）'
       const path = String(url).split('/contents/')[1]?.split('?')[0] ?? ''
       if ((opts.method ?? 'GET') === 'GET') {
         if (path === 'data/todos.json') return { ok: true, status: 200, json: async () => ({ content: b64([cloudTodo]), sha: 'sha1' }) }
-        if (path === 'data/projects.json') return { ok: true, status: 200, json: async () => ({ content: b64([{ id: 'pZ', name: 'stub', parent_id: null, sort_order: 0, start_date: iso(0).slice(0, 10), end_date: iso(0).slice(0, 10), status: 'preparation', priority: 'low', tags: [], created_at: iso(0), updated_at: iso(0) }]), sha: 'shap' }) }
+        if (path === 'data/projects.json') return { ok: true, status: 200, json: async () => ({ content: b64([{ id: 'pZ', name: 'stub', parent_id: null, sort_order: 0, start_date: iso(0).slice(0, 10), end_date: iso(0).slice(0, 10), status: 'preparation', tags: [], created_at: iso(0), updated_at: iso(0) }]), sha: 'shap' }) }
         return { ok: true, status: 200, json: async () => ({ content: b64([]), sha: 'sha0' }) }
       }
       return { ok: true, status: 200, json: async () => ({ content: { sha: 'sha2' } }) }
@@ -86,7 +86,7 @@ describe('跨裝置同步：下載合併刷新同 ID 狀態（B 裝置視角）'
       const path = String(url).split('/contents/')[1]?.split('?')[0] ?? ''
       if ((opts.method ?? 'GET') === 'GET') {
         if (path === 'data/routines.json') return { ok: true, status: 200, json: async () => ({ content: b64([cloudR]), sha: 'sha1' }) }
-        if (path === 'data/projects.json') return { ok: true, status: 200, json: async () => ({ content: b64([{ id: 'pZ', name: 'stub', parent_id: null, sort_order: 0, start_date: iso(0).slice(0, 10), end_date: iso(0).slice(0, 10), status: 'preparation', priority: 'low', tags: [], created_at: iso(0), updated_at: iso(0) }]), sha: 'shap' }) }
+        if (path === 'data/projects.json') return { ok: true, status: 200, json: async () => ({ content: b64([{ id: 'pZ', name: 'stub', parent_id: null, sort_order: 0, start_date: iso(0).slice(0, 10), end_date: iso(0).slice(0, 10), status: 'preparation', tags: [], created_at: iso(0), updated_at: iso(0) }]), sha: 'shap' }) }
         return { ok: true, status: 200, json: async () => ({ content: b64([]), sha: 'sha0' }) }
       }
       return { ok: true, status: 200, json: async () => ({ content: { sha: 'sha2' } }) }
@@ -103,7 +103,7 @@ describe('跨裝置同步：下載合併刷新同 ID 狀態（B 裝置視角）'
 
   it('本地較新不被雲端舊值倒退（雙向都正確）', async () => {
     // B 本地 今日 08:00 剛勾完；雲端今日 02:00 的舊值 → 合併後須保留本地
-    const localT = { id: 'tB', name: 'X', completed: true, priority: 'low', sort_order: 0, created_at: iso(0), updated_at: iso(8) }
+    const localT = { id: 'tB', name: 'X', completed: true, sort_order: 0, created_at: iso(0), updated_at: iso(8) }
     localStorage.setItem('kanban_todos', JSON.stringify([localT]))
     projectStore.sync()
 

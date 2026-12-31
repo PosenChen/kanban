@@ -1,4 +1,4 @@
-import { STATUS_CONFIG, PRIORITY_CONFIG, type Project } from '@/types/project'
+import { STATUS_CONFIG, type Project } from '@/types/project'
 import { getRemainingDays, getDaysDiff, formatMonthDay, getDayOfWeek } from '@/utils/dateUtils'
 
 interface ProjectCardProps {
@@ -11,7 +11,6 @@ function ProjectCard({ project, onClick, onDelete }: ProjectCardProps) {
   const remaining = getRemainingDays(project.end_date)
   const totalDays = getDaysDiff(project.start_date, project.end_date)
   const statusCfg = STATUS_CONFIG[project.status]
-  const prioCfg = PRIORITY_CONFIG[project.priority]
   const isOverdue = remaining < 0 && project.status !== 'completed'
   const isEnding = project.end_date === new Date().toISOString().split('T')[0]
 
@@ -23,9 +22,6 @@ function ProjectCard({ project, onClick, onDelete }: ProjectCardProps) {
             <h3 className="font-semibold text-gray-800 dark:text-gray-100 truncate">{project.name}</h3>
             <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${statusCfg.bgColor} ${statusCfg.color}`}>
               {statusCfg.label}
-            </span>
-            <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-medium ${prioCfg.color}`}>
-              {prioCfg.label}
             </span>
           </div>
 

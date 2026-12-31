@@ -5,7 +5,7 @@ import { projectStore } from '@/data/localStorageStore'
 import { buildTodayBoard } from '@/utils/todayUtils'
 import { todayStr } from '@/utils/routineUtils'
 import { getRemainingDays, formatMonthDay, getDayOfWeek } from '@/utils/dateUtils'
-import { STATUS_CONFIG, PRIORITY_CONFIG, type ProjectPriority } from '@/types/project'
+import { STATUS_CONFIG } from '@/types/project'
 
 // 今日儀表板（20261228 Today-First）：登陸頁 =「今天有哪些事要做／做了哪些」。
 // 資料聚合全部走 buildTodayBoard 純函式；任何資料變更事件進來即重算（version 驅動）。
@@ -59,12 +59,10 @@ function TodayPage() {
 
   // ── 快速新增待辦（due_date 預設今天）──
   const [newTodoName, setNewTodoName] = useState('')
-  const [newTodoPriority, setNewTodoPriority] = useState<ProjectPriority>('medium')
   const handleQuickAddTodo = () => {
     if (!newTodoName.trim()) return
     projectStore.addTodo({
       name: newTodoName.trim(),
-      priority: newTodoPriority,
       completed: false,
       due_date: today,
     })
@@ -82,20 +80,6 @@ function TodayPage() {
 
   const todoCount = board.todosOverdue.length + board.todosDueToday.length + board.routinesTodo.length
   const doneCount = board.todosDoneToday.length + board.routinesDone.length + board.projectsDoneToday.length
-
-  const priorityBtn = (p: ProjectPriority, label: string) => (
-    <button
-      key={p}
-      onClick={() => setNewTodoPriority(p)}
-      className={`px-2.5 py-1 text-xs rounded-lg border transition-colors ${
-        newTodoPriority === p
-          ? 'border-teal-400 bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-300 font-medium'
-          : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-gray-400'
-      }`}
-    >
-      {label}
-    </button>
-  )
 
   return (
     <div className="space-y-4">
@@ -168,9 +152,6 @@ function TodayPage() {
                         onChange={() => projectStore.updateTodo(t.id, { completed: true })}
                         className="w-4 h-4 accent-teal-500 flex-shrink-0"
                       />
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium flex-shrink-0 ${PRIORITY_CONFIG[t.priority].color}`}>
-                        {PRIORITY_CONFIG[t.priority].label}
-                      </span>
                       <span className="text-sm text-gray-800 dark:text-gray-100 flex-1 min-w-0 truncate">{t.name}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-300 flex-shrink-0 whitespace-nowrap">
                         逾期 {Math.abs(getRemainingDays(t.due_date!))} 天
@@ -194,9 +175,6 @@ function TodayPage() {
                         onChange={() => projectStore.updateTodo(t.id, { completed: true })}
                         className="w-4 h-4 accent-teal-500 flex-shrink-0"
                       />
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium flex-shrink-0 ${PRIORITY_CONFIG[t.priority].color}`}>
-                        {PRIORITY_CONFIG[t.priority].label}
-                      </span>
                       <span className="text-sm text-gray-800 dark:text-gray-100 flex-1 min-w-0 truncate">{t.name}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 flex-shrink-0">
                         今天
@@ -299,9 +277,6 @@ function TodayPage() {
               </button>
             </div>
             <div className="flex items-center gap-1.5">
-              {priorityBtn('high', '高')}
-              {priorityBtn('medium', '中')}
-              {priorityBtn('low', '低')}
               <button
                 onClick={() => navigate('/gantt')}
                 className="ml-auto px-2.5 py-1 text-xs rounded-lg border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-purple-400 hover:text-purple-500 transition-colors"

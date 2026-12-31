@@ -27,8 +27,7 @@ function DailyPage() {
   const completingToday = projects.filter(p => p.end_date === targetDate && p.status !== 'completed')
   const startingToday = projects.filter(p => p.start_date === targetDate)
 
-  const priorityOrder = { high: 0, medium: 1, low: 2 }
-  const sortFn = (a: typeof projects[0], b: typeof projects[0]) => priorityOrder[a.priority] - priorityOrder[b.priority]
+  const sortFn = (a: typeof projects[0], b: typeof projects[0]) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
 
   // ── Todos: today's incomplete ones ──
   const todayTodos = projectStore.getTodos().filter(t => !t.completed).sort((a, b) => a.sort_order - b.sort_order)
@@ -140,13 +139,6 @@ function DailyPage() {
                       todo.completed ? 'bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700 opacity-60' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:border-gray-600'
                     }`}
                   >
-                    <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-                      todo.priority === 'high' ? 'text-red-600 bg-red-100 dark:bg-red-950' :
-                      todo.priority === 'medium' ? 'text-yellow-600 bg-yellow-100' :
-                      'text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700'
-                    }`}>
-                      {todo.priority === 'high' ? '高' : todo.priority === 'medium' ? '中' : '低'}
-                    </span>
                     <span className={`text-sm truncate ${todo.completed ? 'line-through' : ''}`}>
                       {todo.name}
                     </span>
@@ -347,7 +339,6 @@ function DailyPage() {
             start_date: targetDate,
             end_date: targetDate,
             status: 'preparation',
-            priority: 'medium',
             tags: [],
           })
           navigate('/gantt')

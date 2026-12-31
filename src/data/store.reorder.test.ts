@@ -28,7 +28,7 @@ const now = '2026-09-02T00:00:00.000Z'
 const mk = (id: string, parent: string | null, sort: number) =>
   ({ id, name: id, description: '', parent_id: parent, sort_order: sort,
     start_date: '2026-09-01', end_date: '2026-09-30',
-    status: 'in_progress', priority: 'medium', tags: [],
+    status: 'in_progress', tags: [],
     created_at: now, updated_at: now })
 
 const sortedIds = <T extends { sort_order?: number; id: string }>(l: T[]) =>
@@ -43,7 +43,7 @@ beforeAll(async () => {
     mk('c1', 'r1', 0), mk('c2', 'r1', 1),
   ]))
   localStorage.setItem('kanban_todos', JSON.stringify(['t1', 't2', 't3'].map((id, i) => ({
-    id, name: id, priority: 'medium', sort_order: i, completed: false,
+    id, name: id, sort_order: i, completed: false,
     created_at: now, updated_at: now,
   }))))
   localStorage.setItem('kanban_milestones', JSON.stringify([]))

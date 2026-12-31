@@ -76,7 +76,7 @@ describe('writeGitHub empty-overwrite guard (mocked fetch)', () => {
     }) as typeof fetch
 
     try {
-      const proj = [{ id: 'p1', name: 'local', parent_id: null, sort_order: 0, start_date: '2026-09-01', end_date: '2026-09-02', status: 'preparation', priority: 'high', tags: [], created_at: '', updated_at: '' }] as any[]
+      const proj = [{ id: 'p1', name: 'local', parent_id: null, sort_order: 0, start_date: '2026-09-01', end_date: '2026-09-02', status: 'preparation', tags: [], created_at: '', updated_at: '' }] as any[]
       const { uploaded } = await writeGitHub('tok', proj, [], [], [], [], [])
       expect(uploaded).toContain('data/projects.json')
       expect(calls.filter(c => c.method === 'PUT' && c.path === 'data/projects.json')).toHaveLength(1)
@@ -95,7 +95,7 @@ describe('writeGitHub empty-overwrite guard (mocked fetch)', () => {
     }) as typeof fetch
 
     try {
-      const proj = [{ id: 'p1', name: 'local', parent_id: null, sort_order: 0, start_date: '2026-09-01', end_date: '2026-09-02', status: 'preparation', priority: 'high', tags: [], created_at: '', updated_at: '' }] as any[]
+      const proj = [{ id: 'p1', name: 'local', parent_id: null, sort_order: 0, start_date: '2026-09-01', end_date: '2026-09-02', status: 'preparation', tags: [], created_at: '', updated_at: '' }] as any[]
       await expect(writeGitHub('tok', proj, [], [], [], [], [])).rejects.toThrow(/conflict/i)
     } finally {
       global.fetch = origFetch

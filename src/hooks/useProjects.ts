@@ -49,7 +49,7 @@ export function useProjects() {
     getByDate: useCallback((date: string) => projectStore.getByDate(date), []),
     getByTag: useCallback((tag: string) => projectStore.getByTag(tag), []),
     search: useCallback((q: string) => projectStore.search(q), []),
-    filter: useCallback((status?: string, priority?: string) => projectStore.filter(status, priority), []),
+    filter: useCallback((status?: string) => projectStore.filter(status), []),
     getRootProjects: useCallback(() => projectStore.getRootProjects(), []),
     getChildren: useCallback((projectId: string) => projectStore.getChildren(projectId), []),
     getById: useCallback((id: string) => projectStore.getById(id), []),

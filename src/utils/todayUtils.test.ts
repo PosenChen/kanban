@@ -9,7 +9,7 @@ const TODAY = '2026-12-28'
 const NOW = '2026-12-28T08:00:00.000Z'
 
 const mkTodo = (id: string, over: Partial<Todo> = {}): Todo => ({
-  id, name: id, priority: 'medium', sort_order: 0, completed: false,
+  id, name: id, sort_order: 0, completed: false,
   created_at: NOW, updated_at: NOW, ...over,
 })
 
@@ -21,7 +21,7 @@ const mkRoutine = (id: string, over: Partial<Routine> = {}): Routine => ({
 const mkProject = (id: string, over: Partial<Project> = {}): Project => ({
   id, name: id, description: '', parent_id: null, sort_order: 0,
   start_date: '2026-12-01', end_date: '2026-12-31', status: 'in_progress',
-  priority: 'medium', tags: [], created_at: NOW, updated_at: NOW, ...over,
+  tags: [], created_at: NOW, updated_at: NOW, ...over,
 })
 
 const mkMilestone = (id: string, over: Partial<Milestone> = {}): Milestone => ({
@@ -62,11 +62,11 @@ describe('流水帳（routine）聚合', () => {
 })
 
 describe('待辦（todo）聚合', () => {
-  it('due_date = today 未完成 → todosDueToday（高→低優先級）', () => {
+  it('due_date = today 未完成 → todosDueToday（sort_order 升冪）', () => {
     const board = buildTodayBoard([
-      mkTodo('lo', { due_date: TODAY, priority: 'low' }),
-      mkTodo('hi', { due_date: TODAY, priority: 'high' }),
-      mkTodo('md', { due_date: TODAY, priority: 'medium' }),
+      mkTodo('lo', { due_date: TODAY, sort_order: 2 }),
+      mkTodo('hi', { due_date: TODAY, sort_order: 0 }),
+      mkTodo('md', { due_date: TODAY, sort_order: 1 }),
     ], [], [], [], TODAY, new Set())
     expect(board.todosDueToday.map(t => t.id)).toEqual(['hi', 'md', 'lo'])
     expect(board.todosOverdue).toEqual([])
@@ -110,10 +110,10 @@ describe('待辦（todo）聚合', () => {
 })
 
 describe('專案／活動聚合', () => {
-  it('橫跨今日未完成 → projectsToday（高優先級先）', () => {
+  it('橫跨今日未完成 → projectsToday（sort_order 升冪）', () => {
     const board = buildTodayBoard([], [], [
-      mkProject('lo', { priority: 'low' }),
-      mkProject('hi', { priority: 'high' }),
+      mkProject('lo', { sort_order: 1 }),
+      mkProject('hi', { sort_order: 0 }),
       mkProject('future', { start_date: '2027-01-01', end_date: '2027-01-31' }),
       mkProject('done', { status: 'completed', actual_end_date: TODAY }),
     ], [], TODAY, new Set())
@@ -139,11 +139,11 @@ describe('專案／活動聚合', () => {
 
   it('父專案不進 projectsToday（父子同列時只留子專案）', () => {
     const board = buildTodayBoard([], [], [
-      mkProject('parent', { priority: 'high' }),
-      mkProject('childA', { parent_id: 'parent', priority: 'low' }),
+      mkProject('parent'),
+      mkProject('childA', { parent_id: 'parent' }),
       mkProject('childB', { parent_id: 'parent' }),
     ], [], TODAY, new Set())
-    expect(board.projectsToday.map(p => p.id)).toEqual(['childB', 'childA'])
+    expect(board.projectsToday.map(p => p.id)).toEqual(['childA', 'childB'])
   })
 
   it('子專案全部退場 → 父專案變回可顯示', () => {

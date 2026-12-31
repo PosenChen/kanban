@@ -8,8 +8,6 @@ interface FilterBarProps {
   onSearchChange: (q: string) => void
   statusFilter: string
   onStatusChange: (s: string) => void
-  priorityFilter: string
-  onPriorityChange: (p: string) => void
   allTags: string[]
   selectedTags: string[]
   onTagToggle: (tag: string) => void
@@ -20,13 +18,12 @@ interface FilterBarProps {
 function FilterBar({
   searchQuery, onSearchChange,
   statusFilter, onStatusChange,
-  priorityFilter, onPriorityChange,
   allTags, selectedTags, onTagToggle,
   onCreateClick, rootCount,
 }: FilterBarProps) {
   return (
     <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3 space-y-3">
-      {/* 手機：搜尋框＋狀態＋優先級同一列（搜尋框窄化）；桌面同列Spacer拉開＋新增 */}
+      {/* 手機：搜尋框＋狀態同一列（搜尋框窄化）；桌面同列Spacer拉開＋新增 */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1 min-w-0 md:max-w-xs">
           <input
@@ -51,18 +48,6 @@ function FilterBar({
           <option value="preparation">準備中</option>
           <option value="in_progress">進行中</option>
           <option value="completed">已完成</option>
-        </select>
-
-        <select
-          value={priorityFilter}
-          onChange={e => onPriorityChange(e.target.value)}
-          aria-label="優先級篩選"
-          className="text-xs md:text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-1.5 md:px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-400 shrink-0"
-        >
-          <option value="">全部優先</option>
-          <option value="high">高</option>
-          <option value="medium">中</option>
-          <option value="low">低</option>
         </select>
 
         <button

@@ -29,7 +29,7 @@ function installShim() {
 
 const now = '2026-09-02T00:00:00.000Z'
 const mkTodo = (id: string, extra: Record<string, unknown> = {}) => ({
-  id, name: id, priority: 'medium' as const, sort_order: 0, completed: false,
+  id, name: id, sort_order: 0, completed: false,
   created_at: now, updated_at: now, ...extra,
 })
 
@@ -71,12 +71,12 @@ describe('updateTodo completed_date 自動蓋戳', () => {
 
 describe('addTodo due_date 通過', () => {
   it('due_date 原樣存入', () => {
-    const t = projectStore.addTodo({ name: 'withDue', priority: 'high', completed: false, due_date: '2026-12-28' })
+    const t = projectStore.addTodo({ name: 'withDue', completed: false, due_date: '2026-12-28' })
     expect(findTodo(t.id)!.due_date).toBe('2026-12-28')
   })
 
   it('無 due_date → undefined（不蓋今天）', () => {
-    const t = projectStore.addTodo({ name: 'noDue', priority: 'low', completed: false })
+    const t = projectStore.addTodo({ name: 'noDue', completed: false })
     expect(findTodo(t.id)!.due_date).toBeUndefined()
   })
 })

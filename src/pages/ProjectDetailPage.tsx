@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useProjects } from '@/hooks/useProjects'
 import { projectStore } from '@/data/localStorageStore'
-import { STATUS_CONFIG, PRIORITY_CONFIG, type Project } from '@/types/project'
+import { STATUS_CONFIG, type Project } from '@/types/project'
 import { getRemainingDays, getDaysDiff, formatMonthDay } from '@/utils/dateUtils'
 import ProjectForm from '@/components/ProjectForm'
 import ProjectCard from '@/components/ProjectCard'
@@ -37,7 +37,6 @@ function ProjectDetailPage() {
   }
 
   const statusCfg = STATUS_CONFIG[project.status]
-  const prioCfg = PRIORITY_CONFIG[project.priority]
   const remaining = getRemainingDays(project.end_date)
   const totalDays = getDaysDiff(project.start_date, project.end_date)
   const rootProjects = getAll().filter(p => p.parent_id === null)
@@ -46,12 +45,6 @@ function ProjectDetailPage() {
     const val = e.target.value
     if (!val) return
     update(id, { status: val as Project['status'] })
-  }
-
-  const handlePriorityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value
-    if (!val) return
-    update(id, { priority: val as Project['priority'] })
   }
 
   const handleDelete = () => {
@@ -104,9 +97,6 @@ function ProjectDetailPage() {
               <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">{project.name}</h1>
               <span className={`inline-block px-2.5 py-1 rounded-full text-sm font-medium ${statusCfg.bgColor} ${statusCfg.color}`}>
                 {statusCfg.label}
-              </span>
-              <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${prioCfg.color}`}>
-                優先級: {prioCfg.label}
               </span>
             </div>
 

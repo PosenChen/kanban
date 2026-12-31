@@ -402,7 +402,6 @@ function SettingsPage() {
             <li><strong className="text-gray-600 dark:text-gray-300">🎨 介面風格</strong>：右下角浮動切換鈕（經典 / 紙墨編輯風），與深淺主題獨立、自動記憶</li>
             <li><strong className="text-gray-600 dark:text-gray-300">📡 雲端同步模式</strong>：本頁上方，LocalStorage ↔ GitHub 一鍵切換</li>
           </ul>
-          <p className="mt-2 text-xs text-gray-400 dark:text-gray-500">甘特圖色塊一律依「優先級飽和度」自動調色（高/中/低），無須手動設定。</p>
         </div>
 
         {/* 使用說明 */}

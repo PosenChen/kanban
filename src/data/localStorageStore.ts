@@ -528,10 +528,9 @@ export const projectStore = {
     )
   },
 
-  filter(status?: string, priority?: string): Project[] {
+  filter(status?: string): Project[] {
     return cached.filter(p => {
       if (status && p.status !== status) return false
-      if (priority && p.priority !== priority) return false
       return true
     })
   },

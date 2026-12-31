@@ -1,5 +1,5 @@
-import type { Project, ProjectStatus, ProjectPriority } from '@/types/project'
-import { STATUS_CONFIG, PRIORITY_CONFIG } from '@/types/project'
+import type { Project, ProjectStatus } from '@/types/project'
+import { STATUS_CONFIG } from '@/types/project'
 import { sortByStartDate } from '@/utils/exportUtils'
 import { dateToStr } from '@/utils/dateUtils'
 
@@ -33,7 +33,6 @@ export interface ReportRow {
   start: string
   end: string
   status: ProjectStatus
-  priority: ProjectPriority
 }
 
 export interface CompletedItem {
@@ -86,7 +85,6 @@ export function buildReportModel(root: Project, subtree: Project[], now: Date = 
     start: p.start_date,
     end: p.end_date,
     status: p.status,
-    priority: p.priority,
   }))
   const total = subtree.length
   const completed = subtree.filter(p => p.status === 'completed').length
@@ -202,7 +200,7 @@ export async function renderReportPptx(model: ReportModel): Promise<Blob> {
     })
     s.addText('依開始日期排序', { x: 9.0, y: 0.72, w: 3.7, h: 0.4, fontSize: 12, color: LIGHT_GRAY, fontFace: FONT, align: 'right' })
 
-    const header = ['專案', '開始', '結束', '狀態', '優先級'].map((t, i) => ({
+    const header = ['專案', '開始', '結束', '狀態'].map((t, i) => ({
       text: t,
       options: { fill: { color: NAVY }, color: 'FFFFFF', bold: true, align: (i === 0 ? 'left' : 'center') as 'left' | 'center', fontSize: 13 },
     }))
@@ -217,12 +215,11 @@ export async function renderReportPptx(model: ReportModel): Promise<Blob> {
         cell(r.start),
         cell(r.end),
         cell(STATUS_CONFIG[r.status].label, { color: STATUS_PPT_COLOR[r.status], bold: true }),
-        cell(PRIORITY_CONFIG[r.priority].label),
       ]
     })
     s.addTable([header, ...body], {
       x: 0.5, y: 1.55, w: 12.33,
-      colW: [6.13, 1.7, 1.7, 1.5, 1.3],
+      colW: [7.43, 1.7, 1.7, 1.5],
       border: { type: 'solid', pt: 0.5, color: CARD_BORDER },
       fontFace: FONT,
       rowH: 0.34,

@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useProjects } from '@/hooks/useProjects'
 import { projectStore, setStorageSource } from '@/data/localStorageStore'
-import { STATUS_CONFIG, WEEKDAY_LABELS, type Project, type Milestone, type Todo, type ProjectPriority, type Routine } from '@/types/project'
+import { STATUS_CONFIG, WEEKDAY_LABELS, type Project, type Milestone, type Todo, type Routine } from '@/types/project'
 import { getTagPresets } from '@/utils/tagPresets'
 import { dateToStr, getDaysDiff } from '@/utils/dateUtils'
 import { getActiveRoutines, isDoneToday, todayStr } from '@/utils/routineUtils'
@@ -24,48 +24,10 @@ const SIDEBAR_WIDTH = FROZEN_WIDTH  // 96px
 const SIDEBAR_EXPAND_BTN = 42
 const HEADER_HEIGHT = 28
 
-// Priority → bar saturation ladder. Legend swatches read the SAME values
-// (legend = ground truth). high keeps the status color untouched; medium is
-// slightly grayer; low is clearly gray. Lightness compensates with S so bars
-// never glow pale-gray in dark mode.
-const PRIORITY_SATURATIONS: Record<ProjectPriority, number> = { high: 100, medium: 72, low: 45 }
-const LEGEND_SATURATIONS = [PRIORITY_SATURATIONS.high, PRIORITY_SATURATIONS.medium, PRIORITY_SATURATIONS.low]
-
 // Parse a YYYY-MM-DD string as a local-date midnight (not UTC)
 function localDate(str: string): Date {
   const [y, m, d] = str.split('-').map(Number)
   return new Date(y, m - 1, d)
-}
-
-/** Convert #RRGGBB → [h, s, l] (each %). */
-function hexToHsl(hex: string): [number, number, number] {
-  const r = parseInt(hex.slice(1, 3), 16) / 255
-  const g = parseInt(hex.slice(3, 5), 16) / 255
-  const b = parseInt(hex.slice(5, 7), 16) / 255
-  const max = Math.max(r, g, b), min = Math.min(r, g, b)
-  const l = (max + min) / 2
-  let h = 0, s = 0
-  if (max !== min) {
-    const d = max - min
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0))
-    else if (max === g) h = (b - r) / d + 2
-    else h = (r - g) / d + 4
-    h *= 60
-  }
-  return [Math.round(h), Math.round(s * 100), Math.round(l * 100)]
-}
-
-/** Desaturate a status color (S = target saturation %). Used for BOTH legend
- *  swatches and (via PRIORITY_SATURATIONS) bar fills — legend = ground truth. */
-function desaturate(hexColor: string, s: number, dark: boolean): string {
-  if (s >= 100) return hexColor
-  const [h, , l0] = hexToHsl(hexColor)
-  // dark: clamp 52 so bars don't glow pale; light: clamp 54 so white bar labels stay legible
-  const lightness = Math.round(
-    dark ? Math.min(52, l0 * Math.sqrt(s / 100)) : Math.min(54, 50 + (100 - s) * 0.045)
-  )
-  return `hsl(${h}, ${s}%, ${lightness}%)`
 }
 
 // ── Drag-to-edit dates helpers ──
@@ -128,7 +90,6 @@ function GanttPage() {
   // ── Filter ──
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
-  const [priorityFilter, setPriorityFilter] = useState('')
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   // Persisted in localStorage so the tree stays expanded across pages/reloads
   const [expandedParents, setExpandedParents] = useState<Set<string>>(() => {
@@ -213,10 +174,9 @@ function GanttPage() {
       )
     }
     if (statusFilter) list = list.filter(p => p.status === statusFilter)
-    if (priorityFilter) list = list.filter(p => p.priority === priorityFilter)
     if (selectedTags.length > 0) list = list.filter(p => p.tags.some(t => selectedTags.includes(t)))
     return list
-  }, [projects, searchQuery, statusFilter, priorityFilter, selectedTags])
+  }, [projects, searchQuery, statusFilter, selectedTags])
 
   const buildGroups = (list: typeof filteredList) => {
     const filteredIds = new Set(list.map(p => p.id))
@@ -347,7 +307,6 @@ function GanttPage() {
   const [showTodoModal, setShowTodoModal] = useState(false)
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null)
   const [todoName, setTodoName] = useState('')
-  const [todoPriority, setTodoPriority] = useState<ProjectPriority>('medium')
   const [todoDesc, setTodoDesc] = useState('')
   const [todoDueDate, setTodoDueDate] = useState('') // YYYY-MM-DD；'' = 無到期日（20261228 今日儀表板）
 
@@ -365,15 +324,11 @@ function GanttPage() {
     return [...todos].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
   }, [todos])
 
-  // Todos respect the same priority filter as the Gantt projects
-  const visibleTodos = useMemo(() => {
-    return priorityFilter ? sortedTodos.filter(t => t.priority === priorityFilter) : sortedTodos
-  }, [sortedTodos, priorityFilter])
+  const visibleTodos = sortedTodos
 
   const openAddTodo = useCallback(() => {
     setEditingTodo(null)
     setTodoName('')
-    setTodoPriority('medium')
     setTodoDesc('')
     setTodoDueDate(todayStr()) // 新增預設今天到期（今日儀表板：預設進「今天到期」區）
     setShowTodoModal(true)
@@ -382,7 +337,6 @@ function GanttPage() {
   const openEditTodo = useCallback((t: Todo) => {
     setEditingTodo(t)
     setTodoName(t.name)
-    setTodoPriority(t.priority)
     setTodoDesc(t.description || '')
     setTodoDueDate(t.due_date || '')
     setShowTodoModal(true)
@@ -393,26 +347,23 @@ function GanttPage() {
     if (editingTodo) {
       projectStore.updateTodo(editingTodo.id, {
         name: todoName.trim(),
-        priority: todoPriority,
         description: todoDesc.trim() || undefined,
         due_date: todoDueDate || undefined,
       })
     } else {
       projectStore.addTodo({
         name: todoName.trim(),
-        priority: todoPriority,
         description: todoDesc.trim() || undefined,
         completed: false,
         due_date: todoDueDate || undefined,
       })
     }
     setTodoName('')
-    setTodoPriority('medium')
     setTodoDesc('')
     setTodoDueDate('')
     setShowTodoModal(false)
     setEditingTodo(null)
-  }, [todoName, todoPriority, todoDesc, todoDueDate, editingTodo])
+  }, [todoName, todoDesc, todoDueDate, editingTodo])
 
   const handleToggleTodo = useCallback((id: string) => {
     const t = todos.find(t => t.id === id)
@@ -431,7 +382,6 @@ function GanttPage() {
     if (!editingTodo) return
     projectStore.addTodo({
       name: editingTodo.name + 'Q',
-      priority: editingTodo.priority,
       description: editingTodo.description,
       completed: false,
       due_date: editingTodo.due_date, // 複製連同帶入到期日
@@ -595,7 +545,7 @@ function GanttPage() {
     return idx >= 0 ? idx * DAY_WIDTH : 0
   }, [dateHeaders])
 
-  // Status colors (full saturation = high priority) — from the style-aware palette
+  // Status colors — from the style-aware palette
   const statusColorMap = pal.statusColors
 
   // Scroll helpers
@@ -792,7 +742,7 @@ function GanttPage() {
           width={barWidth}
           height={barH}
           rx={3} ry={3}
-          fill={desaturate(baseColor, PRIORITY_SATURATIONS[project.priority] ?? 100, dk)}
+          fill={baseColor}
           onClick={() => handleProjectClick(project.id)}
           onPointerDown={e => startDrag(e, { kind: 'move', target: 'project', id: project.id, x, w: barWidth, y: barY, h: barH })}
           style={{ pointerEvents: 'auto', cursor: drag?.id === project.id ? 'grabbing' : 'grab', touchAction: 'none' }}
@@ -827,7 +777,7 @@ function GanttPage() {
     <div className="space-y-3">
       {/* Toolbar */}
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 space-y-3">
-        {/* 手機：搜尋（窄）＋狀態＋優先級同一列；動作按鈕自動換行 */}
+        {/* 手機：搜尋（窄）＋狀態同一列；動作按鈕自動換行 */}
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative flex-1 min-w-[110px] md:min-w-[200px] md:max-w-sm">
             <input
@@ -852,16 +802,6 @@ function GanttPage() {
               <option value="waiting">等待中</option>
               <option value="in_progress">進行中</option>
               <option value="completed">已完成</option>
-            </select>
-            <select
-              value={priorityFilter}
-              onChange={e => setPriorityFilter(e.target.value)}
-              className="text-xs md:text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-1.5 md:px-2 py-1.5 md:py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 shrink-0"
-            >
-              <option value="">優先級</option>
-              <option value="high">高</option>
-              <option value="medium">中</option>
-              <option value="low">低</option>
             </select>
           </div>
           <div className="flex items-center gap-1.5 md:gap-2 flex-wrap">
@@ -987,15 +927,11 @@ function GanttPage() {
           </div>
         </div>
 
-        {/* Priority saturation legend: same saturations as rendered bars */}
+        {/* Status color legend */}
         <div className="flex items-center gap-3 flex-wrap">
             {([[pal.statusColors.in_progress, '進行中'], [pal.statusColors.waiting, '等待中'], [pal.statusColors.completed, '已完成']] as const).map(([hex, label]) => (
               <span key={hex} className="flex items-center gap-1 text-xs">
-                <span className="flex gap-px">
-                  {LEGEND_SATURATIONS.map(s => (
-                    <span key={s} className="w-2.5 h-3 rounded-sm inline-block" style={{ backgroundColor: desaturate(hex, s, dk) }} />
-                  ))}
-                </span>
+                <span className="w-2.5 h-3 rounded-sm inline-block" style={{ backgroundColor: hex }} />
                 {label}
             </span>
           ))}
@@ -1288,7 +1224,7 @@ function GanttPage() {
                           x={cx - 4} y={cy - 4}
                           width={8} height={8} rx={1.5}
                           transform={`rotate(45 ${cx} ${cy})`}
-                          fill={desaturate(statusColorMap[mc.status] || pal.statusColors.in_progress, PRIORITY_SATURATIONS[mc.priority] ?? 100, dk)}
+                          fill={statusColorMap[mc.status] || pal.statusColors.in_progress}
                           stroke={pal.diamondStroke}
                           strokeWidth={1}
                           opacity={0.95}
@@ -1360,9 +1296,7 @@ function GanttPage() {
 
         {visibleTodos.length === 0 ? (
           <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-4">
-            {priorityFilter && sortedTodos.length > 0
-              ? `目前篩選條件下沒有${priorityFilter === 'high' ? '高' : priorityFilter === 'medium' ? '中' : '低'}優先級待辦事項`
-              : '還沒有待辦事項，點擊上方「待辦」按鈕新增'}
+            還沒有待辦事項，點擊上方「待辦」按鈕新增
           </p>
         ) : (
           <div className="space-y-2">
@@ -1409,11 +1343,6 @@ function GanttPage() {
                   )}
                 </button>
 
-                <div
-                  className="w-2 h-2 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: todo.priority === 'high' ? '#ef4444' : todo.priority === 'medium' ? '#eab308' : '#9ca3af' }}
-                />
-
                 <span
                   className={`flex-1 text-sm cursor-pointer ${
                     todo.completed
@@ -1423,14 +1352,6 @@ function GanttPage() {
                   onClick={() => openEditTodo(todo)}
                 >
                   {todo.name}
-                </span>
-
-                <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-                  todo.priority === 'high' ? 'text-red-600 bg-red-50' :
-                  todo.priority === 'medium' ? 'text-yellow-600 bg-yellow-50' :
-                  'text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-900'
-                }`}>
-                  {todo.priority === 'high' ? '高' : todo.priority === 'medium' ? '中' : '低'}
                 </span>
 
                 {/* 到期日徽章（20261228 今日儀表板）：逾期紅／今天橘／其他日期灰；無日期不顯示 */}
@@ -1608,18 +1529,6 @@ function GanttPage() {
                   placeholder="輸入待辦名稱"
                   autoFocus
                 />
-              </div>
-              <div>
-                <label className="block text-sm text-gray-600 dark:text-gray-300 mb-1">優先級</label>
-                <select
-                  value={todoPriority}
-                  onChange={e => setTodoPriority(e.target.value as ProjectPriority)}
-                  className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm"
-                >
-                  <option value="high">高</option>
-                  <option value="medium">中</option>
-                  <option value="low">低</option>
-                </select>
               </div>
               <div>
                 <label className="block text-sm text-gray-600 dark:text-gray-300 mb-1">到期日（選填）</label>

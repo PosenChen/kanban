@@ -5,7 +5,7 @@ import type { Project } from '@/types/project'
 const P = (o: Partial<Project>): Project => ({
   id: 'p1', name: 'n', description: '', parent_id: null, sort_order: 0,
   start_date: '2026-01-01', end_date: '2026-01-31', status: 'preparation',
-  priority: 'medium', tags: [], created_at: '', updated_at: '', ...o,
+  tags: [], created_at: '', updated_at: '', ...o,
 })
 const tree: Project[] = [
   P({ id: 'root', name: '年度採購', start_date: '2026-03-01', end_date: '2026-03-31' }),

@@ -1,7 +1,5 @@
 export type ProjectStatus = 'preparation' | 'in_progress' | 'waiting' | 'completed'
 
-export type ProjectPriority = 'high' | 'medium' | 'low'
-
 export interface Milestone {
   id: string
   name: string
@@ -23,7 +21,6 @@ export interface Project {
   start_date: string // YYYY-MM-DD
   end_date: string   // YYYY-MM-DD
   status: ProjectStatus
-  priority: ProjectPriority
   tags: string[]
   created_at: string // ISO-8601
   updated_at: string // ISO-8601
@@ -46,22 +43,9 @@ export const STATUS_CONFIG: Record<ProjectStatus, ProjectStatusLabel> = {
   completed:   { key: 'completed',   label: '已完成', color: 'text-green-700 dark:text-green-400', bgColor: 'bg-green-500' },
 }
 
-export type PriorityLabel = {
-  key: ProjectPriority
-  label: string
-  color: string
-}
-
-export const PRIORITY_CONFIG: Record<ProjectPriority, PriorityLabel> = {
-  high:    { key: 'high',    label: '高',    color: 'text-red-600 bg-red-100 dark:text-red-400 dark:bg-red-950' },
-  medium:  { key: 'medium',  label: '中',    color: 'text-yellow-600 bg-yellow-100 dark:text-yellow-400 dark:bg-yellow-950' },
-  low:     { key: 'low',     label: '低',    color: 'text-gray-500 bg-gray-100 dark:text-gray-400 dark:bg-gray-700' },
-}
-
 export interface Todo {
   id: string
   name: string
-  priority: ProjectPriority
   sort_order: number  // 0 = top, higher = lower
   description?: string
   completed: boolean

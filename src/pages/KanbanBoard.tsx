@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useProjects } from '@/hooks/useProjects'
-import { STATUS_CONFIG, PRIORITY_CONFIG } from '@/types/project'
+import { STATUS_CONFIG } from '@/types/project'
 import type { Project, ProjectStatus } from '@/types/project'
 
 // ── Kanban column configuration (excludes milestone and milestone) ──
@@ -14,7 +14,6 @@ const COLUMNS: { key: 'preparation' | 'waiting' | 'in_progress' | 'completed'; l
 
 function ProjectCard({ project, onEdit }: { project: Project; onEdit: (id: string) => void }) {
   const statusConfig = STATUS_CONFIG[project.status]
-  const priorityConfig = PRIORITY_CONFIG[project.priority]
   const remainingDays = (() => {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
@@ -31,10 +30,6 @@ function ProjectCard({ project, onEdit }: { project: Project; onEdit: (id: strin
       {/* Project name */}
       <h4 className="font-medium text-gray-800 dark:text-gray-100 mb-2 text-sm leading-tight">{project.name}</h4>
       
-      {/* Priority badge */}
-      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium mb-2 ${priorityConfig.color}`}>
-        {priorityConfig.label}
-      </span>
       
       {/* Dates and status */}
       <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">

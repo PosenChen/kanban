@@ -28,7 +28,7 @@ function installShim() {
 
 const now = '2026-09-02T00:00:00.000Z'
 const mkTodo = (id: string, sort: number) => ({
-  id, name: id, priority: 'medium' as const, sort_order: sort, completed: false,
+  id, name: id, sort_order: sort, completed: false,
   created_at: now, updated_at: now,
 })
 const sortedIds = <T extends { sort_order?: number; id: string }>(l: T[]) =>
@@ -46,7 +46,7 @@ beforeAll(async () => {
 
 describe('addTodo 新增預設置頂', () => {
   it('新待辦排到最上面，其餘依序下移', () => {
-    projectStore.addTodo({ name: 'newTop', priority: 'high', completed: false })
+    projectStore.addTodo({ name: 'newTop', completed: false })
     const ids = sortedIds(projectStore.getTodos())
     // 新項在隊首，原 t1/t2/t3 維持相對順序下移
     expect(ids[0]).toMatch(/^t/)               // 新項 id 以 t 開頭
@@ -60,8 +60,8 @@ describe('addTodo 新增預設置頂', () => {
   })
 
   it('連續新增每次都頂到最前（最新在最上）', () => {
-    projectStore.addTodo({ name: 'n1', priority: 'low', completed: false })
-    projectStore.addTodo({ name: 'n2', priority: 'low', completed: false })
+    projectStore.addTodo({ name: 'n1', completed: false })
+    projectStore.addTodo({ name: 'n2', completed: false })
     const names = [...projectStore.getTodos()]
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
       .map(t => t.name)
