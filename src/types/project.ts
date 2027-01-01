@@ -56,6 +56,20 @@ export interface Todo {
   archived_at?: string // YYYY-MM-DD — 退場日；undefined = 仍在總覽
 }
 
+// ── SubProjectTemplate（子專案模板）──
+// 專案詳情頁「＋新增子專案」選單的可重複子專案形狀：名稱／說明／工期／狀態／標籤。
+// 屬個人偏好（同 tag presets）：純本地 localStorage，不上 GitHub 雲端。
+export interface SubProjectTemplate {
+  id: string
+  name: string           // 模板名稱（新子專案的預設名稱）
+  description: string
+  duration_days: number  // 工期（天、含首日）；建立時 start=今日、end=start+duration−1
+  status: ProjectStatus  // 新子專案的預設狀態（通常 preparation）
+  tags: string[]
+  created_at: string
+  updated_at: string
+}
+
 // Quick-pick tags offered as one-tap buttons in project & activity forms
 export const QUICK_TAGS: string[] = ['工作', '採購', '上課', '會議', '研究', '考試']
 
