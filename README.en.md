@@ -10,7 +10,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | 📅 **Started** | 2026-08-22 |
 | 🔄 **Latest Version** | 2027-01-01 |
 | 📦 **Stack** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **Unit Tests** | Vitest (174 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, store flows) |
+| 🧪 **Unit Tests** | Vitest (186 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, **routine excuse mutual exclusion**, store flows) |
 | 🐙 **Source** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **Data Backup Repo** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data) (`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`) |
 
@@ -20,13 +20,13 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 
 | Feature | Description |
 |------|------|
-| **Today Dashboard (landing page)** | `/` opens on "Today": left column today's todos (**overdue red badge → due today → routines → today's projects/activities** + quick-add defaulting to due today), right column done today (todos/routines/projects, collapsible, state persisted); aggregation via `todayUtils.buildTodayBoard` pure function (18 tests, parent projects excluded); Gantt moved to `/gantt` |
+| **Today Dashboard (landing page)** | `/` opens on "Today": left column today's todos (**overdue red badge → due today → routines → today's projects/activities** + quick-add defaulting to due today), right column done today (todos/routines/projects, collapsible, state persisted); aggregation via `todayUtils.buildTodayBoard` pure function (21 tests, parent projects excluded); Gantt moved to `/gantt` |
 | **Gantt Chart View** | Frozen sidebar + scrollable SVG timeline (left/right row-locked alignment), parent/child project expand/collapse, milestone diamonds ◆, today highlight, stable random color per activity row |
 | **Gantt Drag Editing** | Drag bars to move dates, edge handles to resize length; ghost preview, day-snap, click/drag safely distinguished |
 | **Kanban View** | Four columns (Preparing / Waiting / In Progress / Done); project cards show days remaining |
 | **Calendar View** | View a day's projects and activities; single stacked column on mobile, three side-by-side columns (Todos / Projects / Activities) on desktop (≥768px) |
 | **Project Detail Page** | Sub-project management, actual-dates marking; **export menu**: JSON project template (with subtree) / Word document (.doc) / **PowerPoint deck (.pptx)** — cover + summary stat cards + completed items + detail table, all sorted by start date; ready-made for management reporting |
-| **Routines (流水帳)** | 📒 routine popup on the overview page: triggered by **weekday / day-of-month / tag** (OR within a dimension, OR across dimensions, all-empty = never shown), daily check-off (auto-expires the next day), CRUD + GitHub sync (`routines.json`) |
+| **Routines (流水帳)** | 📒 routine popup on the overview page: triggered by **weekday / day-of-month / tag** (OR within a dimension, OR across dimensions, all-empty = never shown), daily check-off (auto-expires the next day) + **manual excuse (休)** (objective conditions prevent execution: stamped as `excused_date`, mutually exclusive with check-off, undoable from the today-excused section), CRUD + GitHub sync (`routines.json`) |
 | **Project Template Import** | Export a template JSON with the full subtree (`anchor_start` records the workflow start); import auto-detects the template → new IDs, re-parented, dates **re-anchored to today**, status reset to Preparing, additive (not overwriting) (one-click reuse for annual recurring projects) |
 | **Activity Management** | Add/edit/delete activities, supports **multi-day ranges** (same name + adjacent dates auto-merge), tag filtering, shown as Gantt bars |
 | **Todos** | Name / description / **due date**, CRUD, completion marking (**auto-stamped `completed_date`**), ▲▼ reorder + drag; Gantt sidebar date badges (overdue red / today orange / date gray); today dashboard aggregates overdue / due-today / done-today |
@@ -39,7 +39,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | **Ledger (收支)** | `/ledger` record income/expense on the fly (date / amount / category / note), monthly income·expense·net cards + expense-category share bars, quick category pick, CRUD + confirm-delete + GitHub sync (`ledger.json`) |
 | **Memo** | `/memo` quick notes (title / body / tags), keyword search + tag filter + 📌 pin, native `<details>` collapse, CRUD + GitHub sync (`memos.json`) |
 | **Topics (daily writing)** | `/topics` topic-pool FIFO rotation: a "Today's Topic" hero card auto-suggests (an unfinished `writing` sticks to the same topic tomorrow), ✍️ claim → ✅ submit, ▲▼ reorder, monthly submit stats, CRUD + GitHub sync (`topics.json`) |
-| **Retrospective (/retro)** | Pick a period (last 7/30 days, this/last month, custom) to review execution — todo completion & on-time rates, planned-vs-actual project delay days, milestone/topic/routine/ledger summaries, plus **rule-based auto-observations** (explicit rules, not AI); data merges live + archived (last month's completed projects don't vanish); one-click Markdown dossier export (summary + details + observations + data appendix + review prompt) for in-depth review by the Hermes agent |
+| **Retrospective (/retro)** | Pick a period (last 7/30 days, this/last month, custom) to review execution — todo completion & on-time rates, planned-vs-actual project delay days, milestone/topic/routine (checked + excused)/ledger summaries, plus **rule-based auto-observations** (explicit rules, not AI); data merges live + archived (last month's completed projects don't vanish); one-click Markdown dossier export (summary + details + observations + data appendix + review prompt) for in-depth review by the Hermes agent |
 | **Expand-State Persistence** | Gantt parent/child expand/collapse state stored in `localStorage`, persists across pages and reloads |
 | **Dark Mode** | Tailwind v4 class-based dark theme, light/dark/system three-way toggle, floating button, pre-paint script prevents white flash |
 | **UI Style Toggle** | One-click switch (floating button, bottom-right): **Classic** (default, zero change) ↔ **Paper & Ink editorial** (warm paper background + serif type + ink-blue accent + square corners + flattened shadows); orthogonal to light/dark (paper+light = day paper, paper+dark = night paper); stored locally in `kanban_style`, pre-paint anti-flash; Gantt SVG colors go through the `ganttPalette` pure function (4 combos), classic values regression-locked |
@@ -58,7 +58,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 - **Styling**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + hand-rolled SVG Gantt chart (does not depend on the frappe-gantt render component)
 - **State Management**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent-driven re-render
 - **Data Persistence**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **Unit Tests**: Vitest (23 test files / 174 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, store integration flows)
+- **Unit Tests**: Vitest (24 test files / 186 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, **routine excuse mutual exclusion**, store integration flows)
 - **Deploy**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -87,6 +87,7 @@ kanban/
     │   ├── store.memo.test.ts    # store memo CRUD tests (2 tests)
     │   ├── store.todo.test.ts    # store new-todo-top test (3 tests)
     │   ├── store.todo.due.test.ts # store todo stamping / due-date tests (5 tests)
+    │   ├── store.routine.test.ts # store routine excuse/check mutual-exclusion tests (7 tests)
     │   ├── store.topic.test.ts   # store topic CRUD/rotation tests (4 tests)
     │   ├── store.syncguard.test.ts # store sync guard: empty-overwrite skip / upload / 409 (4 tests)
     │   └── store.crossdevice.test.ts # store cross-device merge (dual-device mock, relative dates, 3 tests)
@@ -100,7 +101,7 @@ kanban/
     │   ├── ganttPalette.ts    # Gantt SVG palette pure function (style × theme, 4 combos; classic values regression-locked)
     │   ├── ganttPalette.test.ts # Gantt palette unit tests (7 tests)
     │   ├── routineUtils.ts     # routine trigger matching (three-dimension OR)
-    │   ├── routineUtils.test.ts    # routine unit tests (9 tests)
+    │   ├── routineUtils.test.ts    # routine unit tests (11 tests)
     │   ├── archiveUtils.ts        # archiving pure functions (single item / parent+descendants group, threshold days)
     │   ├── archiveUtils.test.ts    # archive unit tests (16 tests)
     │   ├── reorderUtils.ts      # drag-to-slot pure functions (reorderToSlot/nextIdAfter)
@@ -112,7 +113,7 @@ kanban/
     │   ├── topicUtils.ts          # topic rotation pure functions (todayTopic/claim/submit/reorder)
     │   ├── topicUtils.test.ts       # topic unit tests (7 tests)
     │   ├── todayUtils.ts          # today-board aggregation pure function (buildTodayBoard: todo/routine/project/activity lists)
-    │   ├── todayUtils.test.ts      # today aggregation unit tests (16 tests)
+    │   ├── todayUtils.test.ts      # today aggregation unit tests (21 tests)
     │   ├── exportUtils.ts      # project template assembly/export + date re-anchor + Word HTML builder + start-date sorting
     │   ├── pptxUtils.ts        # PowerPoint report deck: buildReportModel (pure) + renderReportPptx (dynamic pptxgenjs import)
     │   ├── retroUtils.ts        # retro computation: buildRetroReport (period metrics + rule observations) + buildRetroMarkdown (dossier assembly)
@@ -271,6 +272,7 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 | tags | string[] | triggers if today's activity carries any of these tags |
 | sort_order | number | sort weight (0 = top) |
 | completed_date? | string | last check-off date (YYYY-MM-DD), auto-expires the next day |
+| excused_date? | string | last excuse date (YYYY-MM-DD, objective conditions prevented execution); auto-expires next day; mutually exclusive with completed_date |
 | created_at / updated_at | string | ISO-8601 timestamps |
 
 > Trigger semantics: OR within a dimension, OR across dimensions, all-empty condition = never appears.
@@ -512,6 +514,14 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **Sort semantics**: `todayUtils` todosDueToday / projectsToday now sort by `sort_order` ascending instead of high→low priority; related tests assert sort_order
 - **Zero migration**: leftover `priority` fields in old data (LocalStorage / cloud JSON) are harmless — spread-based CRUD passes them through and nothing reads them; new data no longer writes them
 - Tests: 174 passing (3 todayUtils sort tests rewritten to sort_order semantics)
+
+### 🗓️ 2027-01-01 — Routine manual excuse (休)
+
+- **Why**: sometimes a routine can't be done not from laziness but objective conditions (e.g., work-only tasks on a day off) — checking it off feels like inflating numbers, leaving it feels like a false accusation
+- **Mechanism**: `Routine` gains `excused_date` (same shape as `completed_date`: stamped today, auto-expires next day); a 休 button beside each routine row on the today page and the Gantt popup — stamping the excuse clears today's check stamp (mutually exclusive, the other is cleared automatically); the "today's excused (N)" grey section offers an undo back to the todo list
+- **Aggregation**: `buildTodayBoard` gains a `routinesExcused` list; `routinesTodo` excludes excused items; the today-page todo count and the Gantt toolbar badge's pending exclude excuses (all handled incl. excuses → green check)
+- **Retro**: `routines` metrics gain `excusedInRange`; the Markdown export notes "excuse = objective conditions prevented execution, not a miss" — the retro only judges controllable behavior
+- Tests: +12 (isExcusedToday, 3 aggregation branches, 5 store mutual-exclusion assertions, retro excuse count) — **186 tests passing**
 
 ---
 

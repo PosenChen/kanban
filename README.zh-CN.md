@@ -10,7 +10,7 @@
 | 📅 **专案启动** | 2026-08-22 |
 | 🔄 **最新版本** | 2027-01-01 |
 | 📦 **技术架构** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **单元测试** | Vitest（174 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、store 流程） |
+| 🧪 **单元测试** | Vitest（186 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、**流水帐豁免互斥**、store 流程） |
 | 🐙 **原始码** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **资料备份仓库** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -20,13 +20,13 @@
 
 | 功能 | 说明 |
 |------|------|
-| **今日仪表板（登陆页）** | `/` 一开站即「今日」：左栏今日待办（**逾期红徽章→今天到期→流水帐→今日专案/活动**＋快速新增待办预设今天到期），右栏今日已完成（待办/流水帐/专案，可收合、状态持久化）；聚合逻辑走 `todayUtils.buildTodayBoard` 纯函数（18 tests，父专案不进清单），甘特图搬至 `/gantt` |
+| **今日仪表板（登陆页）** | `/` 一开站即「今日」：左栏今日待办（**逾期红徽章→今天到期→流水帐→今日专案/活动**＋快速新增待办预设今天到期），右栏今日已完成（待办/流水帐/专案，可收合、状态持久化）；聚合逻辑走 `todayUtils.buildTodayBoard` 纯函数（21 tests，父专案不进清单），甘特图搬至 `/gantt` |
 | **甘特图视图** | 冻结式侧栏 + 可滚动 SVG 时间轴（左右逐列锁定对齐）、父/子专案分层展开、里程碑菱形◆、今日醒目标示、活动列随机稳定色 |
 | **甘特图拖曳编辑** | 直接拖曳色块/活动条移动日期、左右边缘手柄缩放长短；幽灵预览（ghost preview）、逐日吸附（day-snap）、点击/拖曳安全区分 |
 | **看板视图** | 四栏式（准备中 / 等待中 / 进行中 / 已完成），专案卡片含剩余天数 |
 | **日历视图** | 按日期检视当天专案与活动；手机单栏堆叠、桌面（≥768px）三栏并排（待办 / 专案 / 活动） |
 | **专案详细页** | 子专案管理、实际进度标记；**汇出选单**：JSON 专案模板（含子树）/ Word 文件（.doc）/ **PowerPoint 简报（.pptx）**——封面＋执行摘要统计卡＋已完成项目＋明细表，全部依开始日期排序，向上汇报直接用 |
-| **流水帐（日常例行事）** | 总览页 📒 流水帐弹窗：依**星期 / 月内日 / 标签**三维度触发（同维度 OR、跨维度 OR、全空不出现），每日勾选打勾（隔天自动失效），CRUD + GitHub 同步（`routines.json`） |
+| **流水帐（日常例行事）** | 总览页 📒 流水帐弹窗：依**星期 / 月内日 / 标签**三维度触发（同维度 OR、跨维度 OR、全空不出现），每日勾选打勾（隔天自动失效）＋**手动豁免「休」**（客观条件不允许执行：盖 `excused_date` 戳、与勾选互斥、「今日豁免」区可撤销），CRUD + GitHub 同步（`routines.json`） |
 | **专案模板汇入** | 汇出含子树的模板 JSON（`anchor_start` 记 workflow 起点）；汇入自动侦测模板 → 发新 ID、父连重挂、日期**重锚定至今日**、状态重置准备中，附加不覆盖（每年固定专案一键重用） |
 | **活动管理** | 可新增/编辑/删除活动，支援**跨天日期范围**（同名且日期相邻自动合并）、标签筛选、甘特图色块显示 |
 | **待办事项** | 名称/说明/**到期日**，CRUD 操作，完成状态标记（**自动盖 `completed_date` 完成戳**），▲▼ 排序＋拖曳；甘特侧栏日期徽章（逾期红/今天橘/日期灰）；今日仪表板聚合逾期/今天到期/今日完成 |
@@ -39,7 +39,7 @@
 | **记帐（收支）** | `/ledger` 随手记收入／支出（日期／金额／类别／备注），月度收入・支出・净额卡＋支出分类占比条，快速类别选取，CRUD + 确认删除 + GitHub 同步（`ledger.json`） |
 | **备忘录** | `/memo` 随记便条（标题／内文／标签），关键字搜寻＋标签筛选＋📌 置顶，原生 `<details>` 折页，CRUD + GitHub 同步（`memos.json`） |
 | **选题库（每日一文）** | `/topics` 主题池 FIFO 轮流：「今日题」大卡自动举题（未交卷明日黏住同题），✍️ 领题 → ✅ 交卷、▲▼ 调序、本月交卷统计、CRUD + GitHub 同步（`topics.json`） |
-| **复盘（/retro）** | 选定期间（最近7天/30天/本月/上月/自定义）审视执行程度——待办完成率／准时率、专案计划vs实际延迟天数、活动／选题／流水帐／记帐摘要，附**规则式自动观察**（明文规则、非 AI）；资料合并 live＋退场（上个月完成的专案不会消失）；一键汇出 Markdown 复盘档案（总览＋明细＋观察＋资料附录＋复盘请求提示词）贴给 Hermes agent 做深度检讨与建议 |
+| **复盘（/retro）** | 选定期间（最近7天/30天/本月/上月/自定义）审视执行程度——待办完成率／准时率、专案计划vs实际延迟天数、活动／选题／流水帐（勾选＋豁免）／记帐摘要，附**规则式自动观察**（明文规则、非 AI）；资料合并 live＋退场（上个月完成的专案不会消失）；一键汇出 Markdown 复盘档案（总览＋明细＋观察＋资料附录＋复盘请求提示词）贴给 Hermes agent 做深度检讨与建议 |
 | **展开状态持久化** | 甘特图父子专案展开/收合状态存入 `localStorage`，跨页与重载保持 |
 | **深色模式** | Tailwind v4 class-based 暗色主题，light/dark/system 三档切换，浮动切换钮，pre-paint 防闪白 |
 | **界面风格切换** | 右下角浮动切换钮一键换肤：**经典**（默认，零变更）↔ **纸墨编辑风**（暖纸底＋衬线明体＋墨蓝强调＋方角细线＋压平阴影）；与深浅主题正交（paper+light＝日读纸、paper+dark＝夜读纸），存本机 `kanban_style`、pre-paint 防闪；Gantt SVG 色走 `ganttPalette` 纯函数四组合，classic 值回归测试锁定 |
@@ -58,7 +58,7 @@
 - **样式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自绘 SVG 甘特图（不依赖 frappe-gantt 渲染元件）
 - **状态管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驱动重绘
 - **数据持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **单元测试**: Vitest（23 test files / 174 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、store 整合流程）
+- **单元测试**: Vitest（24 test files / 186 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、**流水帐豁免互斥**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -87,6 +87,7 @@ kanban/
     │   ├── store.memo.test.ts    # store 备忘 CRUD 测试（2 tests）
     │   ├── store.todo.test.ts    # store 新增待办置顶测试（3 tests）
     │   ├── store.todo.due.test.ts # store 待办盖戳/到期日测试（5 tests）
+    │   ├── store.routine.test.ts # store 流水帐豁免/勾选互斥测试（7 tests）
     │   ├── store.topic.test.ts   # store 选题 CRUD/轮流测试（4 tests）
     │   ├── store.syncguard.test.ts # store 同步防护：空覆盖跳过/上传/409（4 tests）
     │   └── store.crossdevice.test.ts # store 跨装置合并（双装置 mock，相对日期，3 tests）
@@ -100,7 +101,7 @@ kanban/
     │   ├── ganttPalette.ts    # Gantt SVG 调色盘纯函数（style × theme 四组合；classic 值回归锁定）
     │   ├── ganttPalette.test.ts # Gantt 调色盘单元测试（7 tests）
     │   ├── routineUtils.ts     # 流水帐触发比对（三维度 OR）
-    │   ├── routineUtils.test.ts    # 流水帐单元测试（9 tests）
+    │   ├── routineUtils.test.ts    # 流水帐单元测试（11 tests）
     │   ├── archiveUtils.ts        # 退场判定纯函式（个别物件 / 父＋子孙群组，门槛日数）
     │   ├── archiveUtils.test.ts    # 退场判定单元测试（16 tests）
     │   ├── reorderUtils.ts      # 拖曳落位纯函式（reorderToSlot/nextIdAfter）
@@ -111,8 +112,8 @@ kanban/
     │   ├── memoUtils.test.ts       # 备忘单元测试（5 tests）
     │   ├── topicUtils.ts          # 选题轮流纯函式（todayTopic/领题/交卷/调序/重排）
     │   ├── topicUtils.test.ts       # 选题单元测试（7 tests）
-    │   ├── todayUtils.ts          # 今日仪表板聚合纯函数（buildTodayBoard：待办/流水帐/专案/活动九清单）
-    │   ├── todayUtils.test.ts      # 今日聚合单元测试（16 tests）
+    │   ├── todayUtils.ts          # 今日仪表板聚合纯函数（buildTodayBoard：待办/流水帐/豁免/专案/活动十清单）
+    │   ├── todayUtils.test.ts      # 今日聚合单元测试（21 tests）
     │   ├── exportUtils.ts      # 专案模板组装/汇出 + 日期重锚定 + Word HTML builder + 开始日期排序
     │   ├── pptxUtils.ts        # PowerPoint 报告简报：buildReportModel（纯函数）+ renderReportPptx（pptxgenjs 动态导入）
     │   ├── retroUtils.ts        # 复盘计算：buildRetroReport（期间指标＋规则观察）+ buildRetroMarkdown（汇出档组装）
@@ -271,6 +272,7 @@ npm run preview
 | tags | string[] | 今日活动含任一标签即触发 |
 | sort_order | number | 排序权重（0 = 顶部） |
 | completed_date? | string | 最后勾选日（YYYY-MM-DD），隔天自动失效 |
+| excused_date? | string | 最后豁免日（YYYY-MM-DD，客观条件不允许执行）；隔天自动失效；与 completed_date 互斥 |
 | created_at / updated_at | string | ISO-8601 时间戳 |
 
 > 触发语意：同一维度内 OR、跨维度 OR、全空条件 = 永不出现。
@@ -516,6 +518,14 @@ npm run preview
 - **排序语义**：`todayUtils` 的 todosDueToday／projectsToday 由「高→低优先级」改依 `sort_order` 升序；相关测试改断言 sort_order
 - **零迁移**：旧数据（LocalStorage／云端 JSON）残留的 `priority` 字段无害——spread 型 CRUD 原样带过、无人读取；新数据不再写入
 - 测试：174 全绿（todayUtils 3 条排序测试改写为 sort_order 语义）
+
+### 🗓️ 20270101 — 流水帐手动豁免「休」
+
+- **动机**：流水帐事项有时做不了不是懒，而是客观条件不允许（例如上班才能做的事、但今天刚好休假）——勾选像虚增业绩、不勾像是非战之罪
+- **机制**：`Routine` 新增 `excused_date`（与 `completed_date` 同构：盖今日戳、隔天自动失效）；今日页与甘特页弹窗每列流水帐旁加「休」钮——按下盖豁免戳并清除今日勾选戳（互斥、自动清另一个）；「今日豁免（N）」灰列区按「撤销」还原回待办
+- **聚合**：`buildTodayBoard` 新增 `routinesExcused` 清单、`routinesTodo` 排除豁免项；今日页待办计数与甘特工具栏徽章 pending 均不计豁免（全部处理完毕含豁免→绿勾）
+- **复盘**：`routines` 指标加 `excusedInRange` 计数；Markdown 导出标注「豁免＝客观条件不允许执行、不视为失误」——复盘只看可控行为
+- 测试：+12（isExcusedToday、聚合三分支、store 互斥五断言、retro 豁免计数）— 全数 **186 tests passed**
 
 ---
 
