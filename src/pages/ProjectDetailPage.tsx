@@ -6,7 +6,7 @@ import { getRemainingDays, getDaysDiff, formatMonthDay } from '@/utils/dateUtils
 import ProjectForm from '@/components/ProjectForm'
 import ProjectCard from '@/components/ProjectCard'
 import { useState } from 'react'
-import { buildTemplate, collectSubtree, buildWordHtml, downloadBlob, downloadBlobFile } from '@/utils/exportUtils'
+import { buildTemplate, collectSubtree, sortByStartDate, buildWordHtml, downloadBlob, downloadBlobFile } from '@/utils/exportUtils'
 import { buildReportModel, renderReportPptx } from '@/utils/pptxUtils'
 
 function ProjectDetailPage() {
@@ -21,7 +21,8 @@ function ProjectDetailPage() {
   const [showExportMenu, setShowExportMenu] = useState(false)
   const [pptxGenerating, setPptxGenerating] = useState(false)
 
-  const children = getByParent(id)
+  // 子專案依開始日期升冪（與 Word/PPT 匯出同一排序函式，tie-break 結束日期→sort_order）
+  const children = sortByStartDate(getByParent(id))
 
   if (!project) {
     return (
@@ -238,12 +239,8 @@ function ProjectDetailPage() {
           <h2 className="text-lg font-semibold mb-3">子專案（{children.length}）</h2>
           <div className="space-y-3">
             {children.map((child: Project) => {
-              console.log('[ProjectDetailPage] Child click handler created, child.id:', child.id, 'name:', child.name, 'parent_id:', child.parent_id)
               return (
-              <div key={child.id} onClick={() => {
-                console.log('[ProjectDetailPage] Child clicked, navigating to /project/' + child.id)
-                navigate(`/project/${child.id}`)
-              }} className="cursor-pointer">
+              <div key={child.id} onClick={() => navigate(`/project/${child.id}`)} className="cursor-pointer">
                 <ProjectCard
                   project={child}
                   onClick={() => navigate(`/project/${child.id}`)}
