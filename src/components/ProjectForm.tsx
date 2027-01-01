@@ -10,17 +10,21 @@ interface ProjectFormProps {
   rootProjects: Project[]
   defaultStartDate?: string
   defaultEndDate?: string
+  /** 新增模式的預填值（子專案模板 Instantiate）；編輯模式忽略 */
+  initial?: Partial<Project>
+  /** 鎖定父專案（詳情頁新增子專案）：下拉改靜態標籤，支援任意深度 */
+  lockedParent?: { id: string; name: string }
 }
 
-function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStartDate, defaultEndDate }: ProjectFormProps) {
-  const [name, setName] = useState(editProject?.name || '')
-  const [description, setDescription] = useState(editProject?.description || '')
-  const [parentId, setParentId] = useState(editProject?.parent_id || '')
-  const [startDate, setStartDate] = useState(editProject?.start_date || defaultStartDate || '')
-  const [endDate, setEndDate] = useState(editProject?.end_date || defaultEndDate || '')
-  const [status, setStatus] = useState<ProjectStatus>(editProject?.status || 'preparation')
+function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStartDate, defaultEndDate, initial, lockedParent }: ProjectFormProps) {
+  const [name, setName] = useState(editProject?.name || initial?.name || '')
+  const [description, setDescription] = useState(editProject?.description || initial?.description || '')
+  const [parentId, setParentId] = useState(editProject?.parent_id || lockedParent?.id || '')
+  const [startDate, setStartDate] = useState(editProject?.start_date || initial?.start_date || defaultStartDate || '')
+  const [endDate, setEndDate] = useState(editProject?.end_date || initial?.end_date || defaultEndDate || '')
+  const [status, setStatus] = useState<ProjectStatus>(editProject?.status || initial?.status || 'preparation')
   const [tagInput, setTagInput] = useState('')
-  const [tags, setTags] = useState<string[]>(editProject?.tags || [])
+  const [tags, setTags] = useState<string[]>(editProject?.tags || initial?.tags || [])
   // 專案快速標籤：讀取設定頁可編輯的預設（每次開啟重新讀，改完即生效）
   const [quickTags] = useState<string[]>(() => getTagPresets().project)
 
@@ -66,7 +70,7 @@ function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStar
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-lg font-semibold">{editProject ? '編輯專案' : '新增專案'}</h2>
+          <h2 className="text-lg font-semibold">{editProject ? '編輯專案' : lockedParent ? '新增子專案' : '新增專案'}</h2>
           <button onClick={onClose} className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:text-gray-300">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -92,6 +96,11 @@ function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStar
           {/* Parent */}
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">父專案</label>
+            {lockedParent && !editProject ? (
+              <div className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 bg-gray-50 dark:bg-gray-900 text-sm text-gray-600 dark:text-gray-300">
+                {lockedParent.name}（固定）
+              </div>
+            ) : (
             <select
               value={parentId}
               onChange={e => setParentId(e.target.value)}
@@ -102,6 +111,7 @@ function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStar
                 <option key={r.id} value={r.id}>{r.name}</option>
               ))}
             </select>
+            )}
           </div>
 
           {/* Dates */}
@@ -223,7 +233,7 @@ function ProjectForm({ onClose, onSubmit, editProject, rootProjects, defaultStar
               disabled={!name.trim() || !startDate || !endDate}
               className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              {editProject ? '儲存變更' : '建立專案'}
+              {editProject ? '儲存變更' : lockedParent ? '建立子專案' : '建立專案'}
             </button>
           </div>
         </form>

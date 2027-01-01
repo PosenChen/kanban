@@ -2,24 +2,31 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useProjects } from '@/hooks/useProjects'
 import { projectStore } from '@/data/localStorageStore'
 import { STATUS_CONFIG, type Project } from '@/types/project'
-import { getRemainingDays, getDaysDiff, formatMonthDay } from '@/utils/dateUtils'
+import { getRemainingDays, getDaysDiff, formatMonthDay, dateToStr, addDays } from '@/utils/dateUtils'
 import ProjectForm from '@/components/ProjectForm'
 import ProjectCard from '@/components/ProjectCard'
 import { useState } from 'react'
 import { buildTemplate, collectSubtree, sortByStartDate, buildWordHtml, downloadBlob, downloadBlobFile } from '@/utils/exportUtils'
 import { buildReportModel, renderReportPptx } from '@/utils/pptxUtils'
+import { getSubProjectTemplates, datesFromTemplate } from '@/utils/subProjectTemplates'
+import SubProjectTemplateManager from '@/components/SubProjectTemplateManager'
 
 function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>()
   if (!id) return <div className="flex items-center justify-center h-64 text-gray-400 dark:text-gray-500"><p>找不到專案 ID</p></div>
   const navigate = useNavigate()
-  const { getById, update, remove, getByParent, getAll } = useProjects()
+  const { getById, update, remove, add, getByParent, getAll } = useProjects()
 
   const project = getById(id)
   const [showForm, setShowForm] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [showExportMenu, setShowExportMenu] = useState(false)
   const [pptxGenerating, setPptxGenerating] = useState(false)
+  // ── 新增子專案（模板選單）──
+  const [showTplMenu, setShowTplMenu] = useState(false)
+  const [showTplManager, setShowTplManager] = useState(false)
+  const [tplVersion, setTplVersion] = useState(0)  // 模板變更 → 選單重讀
+  const [childForm, setChildForm] = useState<{ initial?: Partial<Project>; start: string; end: string } | null>(null)
 
   // 子專案依開始日期升冪（與 Word/PPT 匯出同一排序函式，tie-break 結束日期→sort_order）
   const children = sortByStartDate(getByParent(id))
@@ -233,10 +240,72 @@ function ProjectDetailPage() {
 
       </div>
 
-      {/* Children / Sub-projects */}
-      {children.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-          <h2 className="text-lg font-semibold mb-3">子專案（{children.length}）</h2>
+      {/* Children / Sub-projects（＋新增子專案選單：空白／模板／管理模板） */}
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">子專案（{children.length}）</h2>
+          <div className="relative">
+            <button
+              onClick={() => setShowTplMenu(v => !v)}
+              className="px-3 py-1.5 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+            >
+              ＋ 新增子專案 ▾
+            </button>
+            {showTplMenu && (() => {
+              const templates = getSubProjectTemplates()  // 每次開選單重讀（模板可能剛在管理彈窗增刪改）
+              const today = dateToStr(new Date())
+              const close = () => setShowTplMenu(false)
+              return (
+                <div className="absolute right-0 mt-1 w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-30 overflow-hidden">
+                  <button
+                    onClick={() => {
+                      setChildForm({ start: today, end: addDays(today, 6) })
+                      close()
+                    }}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
+                    ＋ 空白子專案
+                  </button>
+                  {templates.length > 0 && (
+                    <>
+                      <div className="px-4 py-1 text-[10px] text-gray-400 dark:text-gray-500 bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700">
+                        模板（日期以今日重錨定）
+                      </div>
+                      {templates.map(t => (
+                        <button
+                          key={t.id}
+                          onClick={() => {
+                            const { start_date, end_date } = datesFromTemplate(t, today)
+                            setChildForm({
+                              initial: { name: t.name, description: t.description, status: t.status, tags: [...t.tags] },
+                              start: start_date,
+                              end: end_date,
+                            })
+                            close()
+                          }}
+                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        >
+                          <span className="truncate">{t.name}</span>
+                          <span className="text-xs text-gray-400 dark:text-gray-500 ml-1.5">{t.duration_days} 天</span>
+                        </button>
+                      ))}
+                    </>
+                  )}
+                  <div className="border-t border-gray-100 dark:border-gray-700" />
+                  <button
+                    onClick={() => { setShowTplManager(true); close() }}
+                    className="block w-full text-left px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
+                    📋 管理模板…
+                  </button>
+                </div>
+              )
+            })()}
+          </div>
+        </div>
+        {children.length === 0 ? (
+          <p className="text-sm text-gray-400 dark:text-gray-500 py-2">尚無子專案——右上角「＋新增子專案」可空白建立或由模板建立</p>
+        ) : (
           <div className="space-y-3">
             {children.map((child: Project) => {
               return (
@@ -254,16 +323,38 @@ function ProjectDetailPage() {
               )
             })}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Project Form Modal */}
+      {/* Project Form Modal（編輯本專案） */}
       {showForm && (
         <ProjectForm
           onClose={() => setShowForm(false)}
           onSubmit={handleUpdate}
           editProject={project}
           rootProjects={rootProjects}
+        />
+      )}
+
+      {/* 新增子專案表單（模板預填／空白；父專案鎖定本專案） */}
+      {childForm && (
+        <ProjectForm
+          onClose={() => setChildForm(null)}
+          onSubmit={(data) => { add(data); setChildForm(null) }}
+          rootProjects={rootProjects}
+          initial={childForm.initial}
+          lockedParent={{ id: project.id, name: project.name }}
+          defaultStartDate={childForm.start}
+          defaultEndDate={childForm.end}
+        />
+      )}
+
+      {/* 子專案模板管理彈窗 */}
+      {showTplManager && (
+        <SubProjectTemplateManager
+          onClose={() => setShowTplManager(false)}
+          sourceChildren={children}
+          onChanged={() => setTplVersion(v => v + 1)}
         />
       )}
     </div>
