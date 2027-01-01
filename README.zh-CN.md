@@ -10,7 +10,7 @@
 | 📅 **专案启动** | 2026-08-22 |
 | 🔄 **最新版本** | 2027-01-01 |
 | 📦 **技术架构** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **单元测试** | Vitest（186 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、**流水帐豁免互斥**、store 流程） |
+| 🧪 **单元测试** | Vitest（197 tests passed：退场判定、拖曳落位、记帐统计、备忘筛选、流水帐触发比对、模板汇出/汇入、选题轮流、新增待办置顶、**预设标签设定/同步空覆盖防护/409冲突/跨装置合并**、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、**流水帐豁免互斥**、**子专案模板**、store 流程） |
 | 🐙 **原始码** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **资料备份仓库** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -25,7 +25,7 @@
 | **甘特图拖曳编辑** | 直接拖曳色块/活动条移动日期、左右边缘手柄缩放长短；幽灵预览（ghost preview）、逐日吸附（day-snap）、点击/拖曳安全区分 |
 | **看板视图** | 四栏式（准备中 / 等待中 / 进行中 / 已完成），专案卡片含剩余天数 |
 | **日历视图** | 按日期检视当天专案与活动；手机单栏堆叠、桌面（≥768px）三栏并排（待办 / 专案 / 活动） |
-| **专案详细页** | 子专案管理、实际进度标记；**汇出选单**：JSON 专案模板（含子树）/ Word 文件（.doc）/ **PowerPoint 简报（.pptx）**——封面＋执行摘要统计卡＋已完成项目＋明细表，全部依开始日期排序，向上汇报直接用 |
+| **专案详细页** | 子专案管理（依开始日期排序；「＋新增子专案」菜单：空白/模板一键建立/模板管理）、实际进度标记；**汇出选单**：JSON 专案模板（含子树）/ Word 文件（.doc）/ **PowerPoint 简报（.pptx）**——封面＋执行摘要统计卡＋已完成项目＋明细表，全部依开始日期排序，向上汇报直接用 |
 | **流水帐（日常例行事）** | 总览页 📒 流水帐弹窗：依**星期 / 月内日 / 标签**三维度触发（同维度 OR、跨维度 OR、全空不出现），每日勾选打勾（隔天自动失效）＋**手动豁免「休」**（客观条件不允许执行：盖 `excused_date` 戳、与勾选互斥、「今日豁免」区可撤销），CRUD + GitHub 同步（`routines.json`） |
 | **专案模板汇入** | 汇出含子树的模板 JSON（`anchor_start` 记 workflow 起点）；汇入自动侦测模板 → 发新 ID、父连重挂、日期**重锚定至今日**、状态重置准备中，附加不覆盖（每年固定专案一键重用） |
 | **活动管理** | 可新增/编辑/删除活动，支援**跨天日期范围**（同名且日期相邻自动合并）、标签筛选、甘特图色块显示 |
@@ -58,7 +58,7 @@
 - **样式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自绘 SVG 甘特图（不依赖 frappe-gantt 渲染元件）
 - **状态管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驱动重绘
 - **数据持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **单元测试**: Vitest（24 test files / 186 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、**流水帐豁免互斥**、store 整合流程）
+- **单元测试**: Vitest（25 test files / 197 tests：退场判定、拖曳落位重排、流水帐触发、记帐统计、备忘筛选、选题轮流、新增待办置顶、预设标签、同步防护/跨装置合并、模板汇出/汇入、**今日仪表板聚合/待办盖戳**、**报告导出排序/PPT 简报**、**备注快速候选**、**复盘指标/规则观察**、**风格切换/Gantt 调色盘**、**流水帐豁免互斥**、**子专案模板**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -123,13 +123,16 @@ kanban/
     │   ├── syncGuardUtils.test.ts  # 同步防护单元测试（7 tests）
     │   ├── syncMerge.test.ts   # 跨装置 mergeById 合并单测（9 tests）
     │   ├── tagPresets.ts       # 预设标签（快速选取）设定：get/set/reset/clean，存 kanban_tag_presets
-    │   └── tagPresets.test.ts  # 预设标签单元测试（6 tests）
+    │   ├── tagPresets.test.ts  # 预设标签单元测试（6 tests）
+    │   ├── subProjectTemplates.ts # 子专案模板（含首日工期/今日重锚定/CRUD，存 kanban_subproject_templates）
+    │   └── subProjectTemplates.test.ts # 子专案模板单元测试（11 tests）
     ├── components/
     │   ├── FilterBar.tsx       # 搜寻/筛选列
     │   ├── ProjectCard.tsx     # 看板卡片
     │   ├── ProjectForm.tsx     # 专案表单
     │   ├── ThemeToggle.tsx     # 深/浅主题浮动切换钮
-    │   └── StyleToggle.tsx    # 经典/纸墨风格浮动切换钮
+    │   ├── StyleToggle.tsx    # 经典/纸墨风格浮动切换钮
+    │   └── SubProjectTemplateManager.tsx # 子专案模板管理弹窗（列表/编辑/由子专案建立）
     ├── layouts/
     │   └── MainLayout.tsx      # 导航列
     └── pages/
@@ -526,6 +529,15 @@ npm run preview
 - **聚合**：`buildTodayBoard` 新增 `routinesExcused` 清单、`routinesTodo` 排除豁免项；今日页待办计数与甘特工具栏徽章 pending 均不计豁免（全部处理完毕含豁免→绿勾）
 - **复盘**：`routines` 指标加 `excusedInRange` 计数；Markdown 导出标注「豁免＝客观条件不允许执行、不视为失误」——复盘只看可控行为
 - 测试：+12（isExcusedToday、聚合三分支、store 互斥五断言、retro 豁免计数）— 全数 **186 tests passed**
+
+### 🗓️ 20270101 — 子专案模板（详情页「＋新增子专案」菜单）
+
+- **动机**：父专案底下常需重复建立同类子专案（如采购案的固定流程）——模板一键带入名称/说明/工期/状态/标签
+- **模板内容**：名称/说明/**工期（天、含首日）**/状态/标签；纯本机 localStorage（`kanban_subproject_templates`，同预设标签、**不上云端**）
+- **建立途径**：① 手动新建模板 ② **从现有子专案一键建立**（自动抽取工期＝含首日天数）③ 管理弹窗内编辑/删除
+- **使用**：详情页子专案区常驻（无子专案也显示），「＋新增子专案 ▾」菜单→点模板→表单预填（父专案**锁定**本专案）；日期以**今日重锚定**（start=今日、end=start+工期−1，与 JSON 模板汇入语义一致），可再调整后建立
+- **ProjectForm 扩展**：`initial`（预填）＋`lockedParent`（父专案锁定，突破下拉只列根专案的限制、支持任意深度）；空白子专案默认今日～+7 天
+- 测试：+11（含首日工期、今日重锚定、异常值夹取、CRUD、损坏 JSON 防护）— 全数 **197 tests passed**
 
 ---
 

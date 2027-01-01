@@ -10,7 +10,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | 📅 **Started** | 2026-08-22 |
 | 🔄 **Latest Version** | 2027-01-01 |
 | 📦 **Stack** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **Unit Tests** | Vitest (186 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, **routine excuse mutual exclusion**, store flows) |
+| 🧪 **Unit Tests** | Vitest (197 tests passing: archiving, drag-to-slot, ledger stats, memo filtering, routine-trigger matching, template import/export, topic rotation, new-todo-top, **tag presets / empty-overwrite guard / 409 conflict / cross-device merge**, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, **routine excuse mutual exclusion**, **sub-project templates**, store flows) |
 | 🐙 **Source** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **Data Backup Repo** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data) (`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`) |
 
@@ -25,7 +25,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 | **Gantt Drag Editing** | Drag bars to move dates, edge handles to resize length; ghost preview, day-snap, click/drag safely distinguished |
 | **Kanban View** | Four columns (Preparing / Waiting / In Progress / Done); project cards show days remaining |
 | **Calendar View** | View a day's projects and activities; single stacked column on mobile, three side-by-side columns (Todos / Projects / Activities) on desktop (≥768px) |
-| **Project Detail Page** | Sub-project management, actual-dates marking; **export menu**: JSON project template (with subtree) / Word document (.doc) / **PowerPoint deck (.pptx)** — cover + summary stat cards + completed items + detail table, all sorted by start date; ready-made for management reporting |
+| **Project Detail Page** | Sub-project management (sorted by start date; "＋ Add Sub-project" menu: blank / one-click from template / template manager), actual-dates marking; **export menu**: JSON project template (with subtree) / Word document (.doc) / **PowerPoint deck (.pptx)** — cover + summary stat cards + completed items + detail table, all sorted by start date; ready-made for management reporting |
 | **Routines (流水帳)** | 📒 routine popup on the overview page: triggered by **weekday / day-of-month / tag** (OR within a dimension, OR across dimensions, all-empty = never shown), daily check-off (auto-expires the next day) + **manual excuse (休)** (objective conditions prevent execution: stamped as `excused_date`, mutually exclusive with check-off, undoable from the today-excused section), CRUD + GitHub sync (`routines.json`) |
 | **Project Template Import** | Export a template JSON with the full subtree (`anchor_start` records the workflow start); import auto-detects the template → new IDs, re-parented, dates **re-anchored to today**, status reset to Preparing, additive (not overwriting) (one-click reuse for annual recurring projects) |
 | **Activity Management** | Add/edit/delete activities, supports **multi-day ranges** (same name + adjacent dates auto-merge), tag filtering, shown as Gantt bars |
@@ -58,7 +58,7 @@ An open-source personal project-management tool that combines a **Gantt Chart**,
 - **Styling**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + hand-rolled SVG Gantt chart (does not depend on the frappe-gantt render component)
 - **State Management**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent-driven re-render
 - **Data Persistence**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **Unit Tests**: Vitest (24 test files / 186 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, **routine excuse mutual exclusion**, store integration flows)
+- **Unit Tests**: Vitest (25 test files / 197 tests: archiving, drag-to-slot reorder, routine triggers, ledger stats, memo filtering, topic rotation, new-todo-top, tag presets, sync guard / cross-device merge, template import/export, **today-board aggregation / todo completion stamping**, **report date-sorting / PPT deck**, **note quick-pick**, **retro metrics / rule-based observations**, **style toggle / Gantt palette**, **routine excuse mutual exclusion**, **sub-project templates**, store integration flows)
 - **Deploy**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -123,13 +123,16 @@ kanban/
     │   ├── syncGuardUtils.test.ts  # sync guard unit tests (7 tests)
     │   ├── syncMerge.test.ts   # cross-device mergeById unit tests (9 tests)
     │   ├── tagPresets.ts       # tag presets (quick-pick): get/set/reset/clean, stored in kanban_tag_presets
-    │   └── tagPresets.test.ts  # tag preset unit tests (6 tests)
+    │   ├── tagPresets.test.ts  # tag preset unit tests (6 tests)
+    │   ├── subProjectTemplates.ts # sub-project templates: inclusive duration / re-anchor-to-today / localStorage CRUD (kanban_subproject_templates)
+    │   └── subProjectTemplates.test.ts # sub-project template unit tests (11 tests)
     ├── components/
     │   ├── FilterBar.tsx       # search/filter row
     │   ├── ProjectCard.tsx     # kanban card
     │   ├── ProjectForm.tsx     # project form
     │   ├── ThemeToggle.tsx     # dark/light floating toggle
-    │   └── StyleToggle.tsx    # classic/paper style floating toggle
+    │   ├── StyleToggle.tsx    # classic/paper style floating toggle
+    │   └── SubProjectTemplateManager.tsx # sub-project template manager modal (list / edit / create-from-child)
     ├── layouts/
     │   └── MainLayout.tsx      # navigation bar
     └── pages/
@@ -522,6 +525,15 @@ Push once to `main` (any commit, or **Run workflow** manually on the Actions pag
 - **Aggregation**: `buildTodayBoard` gains a `routinesExcused` list; `routinesTodo` excludes excused items; the today-page todo count and the Gantt toolbar badge's pending exclude excuses (all handled incl. excuses → green check)
 - **Retro**: `routines` metrics gain `excusedInRange`; the Markdown export notes "excuse = objective conditions prevented execution, not a miss" — the retro only judges controllable behavior
 - Tests: +12 (isExcusedToday, 3 aggregation branches, 5 store mutual-exclusion assertions, retro excuse count) — **186 tests passing**
+
+### 🗓️ 2027-01-01 — Sub-project templates (detail-page "＋ Add Sub-project" menu)
+
+- **Why**: parent projects often need the same kind of sub-project created repeatedly (e.g., fixed procurement workflows) — templates carry name/description/duration/status/tags in one click
+- **Template contents**: name/description/**duration (days, inclusive)**/status/tags; local-only localStorage (`kanban_subproject_templates`, like tag presets, **not synced to cloud**)
+- **Creation paths**: ① manual new template ② **one-click from an existing sub-project** (duration auto-extracted, inclusive days) ③ edit/delete inside the manager modal
+- **Usage**: the detail page's children section is always visible (even with zero children); "＋ Add Sub-project ▾" menu → click a template → form pre-filled (parent **locked** to this project); dates **re-anchor to today** (start=today, end=start+duration−1, same semantics as JSON-template import), adjustable before creating
+- **ProjectForm extension**: `initial` (pre-fill) + `lockedParent` (locks the parent, bypassing the roots-only dropdown — supports any depth); blank sub-project defaults to today~+7d
+- Tests: +11 (inclusive duration, today re-anchoring, abnormal-value clamping, CRUD, corrupt-JSON guard) — **197 tests passing**
 
 ---
 

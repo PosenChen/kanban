@@ -10,7 +10,7 @@
 | 📅 **專案啟動** | 2026-08-22 |
 | 🔄 **最新版本** | 2027-01-01 |
 | 📦 **技術架構** | React 19 + TypeScript 7 + Vite 8 + Tailwind CSS v4 |
-| 🧪 **單元測試** | Vitest（186 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、**覆盤指標/規則觀察**、**風格切換/Gantt 調色盤**、**流水帳豁免互斥**、store 流程） |
+| 🧪 **單元測試** | Vitest（197 tests passed：退場判定、拖曳落位、記帳統計、備忘篩選、流水帳觸發比對、模板匯出/匯入、選題輪流、新增待辦置頂、**預設標籤設定/同步空覆蓋防護/409衝突/跨裝置合併**、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、**覆盤指標/規則觀察**、**風格切換/Gantt 調色盤**、**流水帳豁免互斥**、**子專案模板**、store 流程） |
 | 🐙 **原始碼** | [PosenChen/kanban](https://github.com/PosenChen/kanban) |
 | 📦 **資料備份倉庫** | [PosenChen/kanban-data](https://github.com/PosenChen/kanban-data)（`data/projects.json` / `milestones.json` / `todos.json` / `routines.json` / `ledger.json` / `memos.json` / `topics.json`） |
 
@@ -25,7 +25,7 @@
 | **甘特圖拖曳編輯** | 直接拖曳色塊/活動條移動日期、左右邊緣手柄縮放長短；幽靈預覽（ghost preview）、逐日吸附（day-snap）、點擊/拖曳安全區分 |
 | **看板視圖** | 四欄式（準備中 / 等待中 / 進行中 / 已完成），專案卡片含剩餘天數 |
 | **日曆視圖** | 按日期檢視當天專案與活動；手機單欄堆疊、桌面（≥768px）三欄並排（待辦 / 專案 / 活動） |
-| **專案詳細頁** | 子專案管理、實際進度標記；**匯出選單**：JSON 專案模板（含子樹）/ Word 文件（.doc）/ **PowerPoint 簡報（.pptx）**——封面＋執行摘要統計卡＋已完成項目＋明細表，全部依開始日期排序，向長官報告直接用 |
+| **專案詳細頁** | 子專案管理（依開始日期排序；「＋新增子專案」選單：空白／模板一鍵建立／模板管理）、實際進度標記；**匯出選單**：JSON 專案模板（含子樹）/ Word 文件（.doc）/ **PowerPoint 簡報（.pptx）**——封面＋執行摘要統計卡＋已完成項目＋明細表，全部依開始日期排序，向長官報告直接用 |
 | **流水帳（日常例行事）** | 總覽頁 📒 流水帳彈窗：依**星期 / 月內日 / 標籤**三維度觸發（同維度 OR、跨維度 OR、全空不出現），每日勾選打勾（隔天自動失效）＋**手動豁免「休」**（客觀條件不允許執行：蓋 `excused_date` 戳、與勾選互斥、「今日豁免」區可撤銷），CRUD + GitHub 同步（`routines.json`） |
 | **專案模板匯入** | 匯出含子樹的模板 JSON（`anchor_start` 記 workflow 起點）；匯入自動偵測模板 → 發新 ID、父連重掛、日期**重錨定至今日**、狀態重置準備中，附加不覆蓋（每年固定專案一鍵重用） |
 | **活動管理** | 可新增/編輯/刪除活動，支援**跨天日期範圍**（同名且日期相鄰自動合併）、標籤篩選、甘特圖色塊顯示 |
@@ -58,7 +58,7 @@
 - **樣式**: Tailwind CSS v4.3 (`@tailwindcss/vite`) + 自繪 SVG 甘特圖（不依賴 frappe-gantt 渲染元件）
 - **狀態管理**: React hooks (`useProjects`) + `kanban:data-change` CustomEvent 驅動重繪
 - **數據持久化**: LocalStorage + GitHub Content API (PosenChen/kanban-data)
-- **單元測試**: Vitest（24 test files / 186 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、**覆盤指標/規則觀察**、**風格切換/Gantt 調色盤**、**流水帳豁免互斥**、store 整合流程）
+- **單元測試**: Vitest（25 test files / 197 tests：退場判定、拖曳落位重排、流水帳觸發、記帳統計、備忘篩選、選題輪流、新增待辦置頂、預設標籤、同步防護/跨裝置合併、模板匯出/匯入、**今日儀表板聚合/待辦蓋戳**、**報告匯出排序/PPT 簡報**、**備註快速候選**、**覆盤指標/規則觀察**、**風格切換/Gantt 調色盤**、**流水帳豁免互斥**、**子專案模板**、store 整合流程）
 - **部署**: GitHub Pages (GitHub Actions CI/CD: build → upload-pages-artifact → deploy-pages)
 
 ---
@@ -123,13 +123,16 @@ kanban/
     │   ├── syncGuardUtils.test.ts  # 同步防護單元測試（7 tests）
     │   ├── syncMerge.test.ts   # 跨裝置 mergeById 合併單測（9 tests）
     │   ├── tagPresets.ts       # 預設標籤（快速選取）設定：get/set/reset/clean，存 kanban_tag_presets
-    │   └── tagPresets.test.ts  # 預設標籤單元測試（6 tests）
+    │   ├── tagPresets.test.ts  # 預設標籤單元測試（6 tests）
+    │   ├── subProjectTemplates.ts # 子專案模板（含首日工期／今日重錨定／CRUD，存 kanban_subproject_templates）
+    │   └── subProjectTemplates.test.ts # 子專案模板單元測試（11 tests）
     ├── components/
     │   ├── FilterBar.tsx       # 搜尋/篩選列
     │   ├── ProjectCard.tsx     # 看板卡片
     │   ├── ProjectForm.tsx     # 專案表單
     │   ├── ThemeToggle.tsx     # 深/淺主題浮動切換鈕
-    │   └── StyleToggle.tsx    # 經典/紙墨風格浮動切換鈕
+    │   ├── StyleToggle.tsx    # 經典/紙墨風格浮動切換鈕
+    │   └── SubProjectTemplateManager.tsx # 子專案模板管理彈窗（列表／編輯／由子專案建立）
     ├── layouts/
     │   └── MainLayout.tsx      # 導航列
     └── pages/
@@ -526,6 +529,15 @@ npm run preview
 - **聚合**：`buildTodayBoard` 新增 `routinesExcused` 清單、`routinesTodo` 排除豁免項；今日頁待辦計數與甘特工具列徽章 pending 均不計豁免（全部處理完畢含豁免→綠勾）
 - **覆盤**：`routines` 指標加 `excusedInRange` 計數；Markdown 匯出標註「豁免＝客觀條件不允許執行、不視為失誤」——覆盤只看可控行為
 - 測試：+12（isExcusedToday、聚合三分支、store 互斥五斷言、retro 豁免計數）— 全數 **186 tests passed**
+
+### 🗓️ 20270101 — 子專案模板（詳情頁「＋新增子專案」選單）
+
+- **動機**：父專案底下常需重複建立同類子專案（如採購案的固定流程）——模板一鍵帶入名稱／說明／工期／狀態／標籤
+- **模板內容**：名稱／說明／**工期（天、含首日）**／狀態／標籤；純本地 localStorage（`kanban_subproject_templates`，同預設標籤、**不上雲端**）
+- **建立途徑**：① 手動新模板 ② **從現有子專案一鍵建立**（自動抽取工期＝含首日天數）③ 管理彈窗內編輯／刪除
+- **使用**：詳情頁子專案區常駐（無子專案也顯示），「＋新增子專案 ▾」選單→點模板→表單預填（父專案**鎖定**本專案）；日期以**今日重錨定**（start=今日、end=start+工期−1，與 JSON 模板匯入語意一致），可再調整後建立
+- **ProjectForm 擴充**：`initial`（預填）＋`lockedParent`（父專案鎖定，突破下拉只列根專案的限制、支援任意深度）；空白子專案預設今日～+7 天
+- 測試：+11（含首日工期、今日重錨定、異常值夾取、CRUD、損壞 JSON 防護）— 全數 **197 tests passed**
 
 ---
 
