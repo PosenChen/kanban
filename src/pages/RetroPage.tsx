@@ -231,8 +231,8 @@ function RetroPage() {
         <ul className="text-sm text-gray-700 dark:text-gray-200 space-y-1">
           <li>活動：{report.milestones.countInRange} 件（檔期與期間重疊）</li>
           <li>選題庫：新增 {report.topics.added}・交卷 {report.topics.submitted}</li>
-          <li>流水帳：勾選 {report.routines.checkedInRange} 次
-            <span className="text-xs text-gray-400">（僅記錄最後勾選日，無完整歷史——下限估計）</span></li>
+          <li>流水帳：勾選 {report.routines.checkedInRange} 次・豁免 {report.routines.excusedInRange} 次
+            <span className="text-xs text-gray-400">（僅記錄最後勾選/豁免日，無完整歷史——下限估計；豁免＝客觀條件不允許，不視為失誤）</span></li>
         </ul>
       </div>
 

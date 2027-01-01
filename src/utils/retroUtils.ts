@@ -28,7 +28,7 @@ export interface RetroReport {
   todos: { dueInRange: number; completedInRange: number; onTime: number; late: number; openOverdue: number; completionRate: number; onTimeRate: number }
   projects: { activeInRange: number; completedInRange: number; onTime: number; delayed: number; avgDelayDays: number; stillOpen: number }
   milestones: { countInRange: number }
-  routines: { checkedInRange: number }
+  routines: { checkedInRange: number; excusedInRange: number }
   topics: { added: number; submitted: number }
   ledger: { income: number; expense: number; entries: number }
   observations: RetroObservation[]
@@ -108,6 +108,7 @@ export function buildRetroReport(input: RetroInput): RetroReport {
   // ── 其他類別 ──
   const milestoneCount = milestones.filter(m => m.start_date <= range.end && m.end_date >= range.start).length
   const routineChecked = routines.filter(r => inRange(r.completed_date, range)).length
+  const routineExcused = routines.filter(r => inRange(r.excused_date, range)).length
   const topicsAdded = topics.filter(t => inRange(t.added_date, range)).length
   const topicsSubmitted = topics.filter(t => inRange(t.done_date, range)).length
   const ledgerInRange = ledger.filter(l => inRange(l.date, range))
@@ -147,7 +148,7 @@ export function buildRetroReport(input: RetroInput): RetroReport {
     todos: { dueInRange: dueList.length, completedInRange: completedList.length, onTime, late, openOverdue, completionRate, onTimeRate },
     projects: { activeInRange: activeList.length, completedInRange: completedProjects.length, onTime: onTimeProjects, delayed: delayedList.length, avgDelayDays, stillOpen },
     milestones: { countInRange: milestoneCount },
-    routines: { checkedInRange: routineChecked },
+    routines: { checkedInRange: routineChecked, excusedInRange: routineExcused },
     topics: { added: topicsAdded, submitted: topicsSubmitted },
     ledger: { income: ledgerIncome, expense: ledgerExpense, entries: ledgerInRange.length },
     observations,
@@ -184,7 +185,7 @@ export function buildRetroMarkdown(report: RetroReport, raw: {
   lines.push(`| 逾期未結待辦 | ${ts.openOverdue} 項 |`)
   lines.push(`| 期間淨額 | ${fmt(net)}（收入 ${fmt(ls.income)} − 支出 ${fmt(ls.expense)}，${ls.entries} 筆） |`)
   lines.push(`| 活動／選題 | 活動 ${report.milestones.countInRange} 件・選題新增 ${report.topics.added}・交卷 ${report.topics.submitted} |`)
-  lines.push(`| 流水帳勾選 | ${report.routines.checkedInRange} 次（下限估計） |`, '')
+  lines.push(`| 流水帳勾選 | ${report.routines.checkedInRange} 次・豁免 ${report.routines.excusedInRange} 次（下限估計） |`, '')
 
   // 待辦明細（分組）
   lines.push('## 待辦執行', '')
@@ -222,7 +223,7 @@ export function buildRetroMarkdown(report: RetroReport, raw: {
   lines.push('## 活動／選題／流水帳／記帳', '')
   lines.push(`- 活動：${report.milestones.countInRange} 件（檔期與期間重疊）`)
   lines.push(`- 選題庫：新增 ${report.topics.added}・交卷 ${report.topics.submitted}`)
-  lines.push(`- 流水帳：勾選 ${report.routines.checkedInRange} 次（系統僅記錄最後勾選日、無完整歷史——勾選次數為下限估計）`)
+  lines.push(`- 流水帳：勾選 ${report.routines.checkedInRange} 次・客觀豁免 ${report.routines.excusedInRange} 次（系統僅記錄最後勾選/豁免日、無完整歷史——次數為下限估計；豁免＝客觀條件不允許執行，不視為失誤）`)
   lines.push(`- 記帳：收入 ${fmt(ls.income)}・支出 ${fmt(ls.expense)}・淨額 ${fmt(net)}・${ls.entries} 筆`, '')
 
   // 自動觀察

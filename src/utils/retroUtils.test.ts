@@ -128,11 +128,18 @@ describe('buildRetroReport — 其他類別', () => {
     expect(r.milestones.countInRange).toBe(2)
   })
 
-  it('流水帳：期間內勾選數（只有最後勾選日，下限估計）', () => {
+  it('流水帳：期間內勾選數與豁免數（只有最後戳記日，下限估計）', () => {
     const r = buildRetroReport(baseInput({
-      routines: [R({ id: 'r1', completed_date: '2026-06-10' }), R({ id: 'r2', completed_date: '2026-05-31' }), R({ id: 'r3' })],
+      routines: [
+        R({ id: 'r1', completed_date: '2026-06-10' }),
+        R({ id: 'r2', completed_date: '2026-05-31' }),   // 期間外
+        R({ id: 'r4', excused_date: '2026-06-15' }),     // 期間內豁免
+        R({ id: 'r5', excused_date: '2026-05-20' }),     // 期間外豁免
+        R({ id: 'r3' }),
+      ],
     }))
     expect(r.routines.checkedInRange).toBe(1)
+    expect(r.routines.excusedInRange).toBe(1)
   })
 
   it('選題：入庫/交卷計數', () => {

@@ -1051,7 +1051,23 @@ export const projectStore = {
   toggleRoutineDone(id: string, today: string): void {
     const r = routines.find(x => x.id === id)
     if (!r) return
-    this.updateRoutine(id, { completed_date: r.completed_date === today ? undefined : today })
+    // 互斥（20270101 豁免）：蓋勾選戳同時清除「今日」豁免戳；歷史豁免戳保留（隔天自動失效、無害）
+    this.updateRoutine(id, {
+      completed_date: r.completed_date === today ? undefined : today,
+      ...(r.excused_date === today ? { excused_date: undefined } : {}),
+    })
+  },
+
+  /** 豁免（20270101）：客觀條件不允許執行（如上班才能做的事但今天休假）。
+   *  toggle 語意：今日未豁免 → 蓋 excused_date=today 並清除今日勾選戳；已豁免 → 取消。 */
+  toggleRoutineExcused(id: string, today: string): void {
+    const r = routines.find(x => x.id === id)
+    if (!r) return
+    const excusing = r.excused_date !== today
+    this.updateRoutine(id, {
+      excused_date: excusing ? today : undefined,
+      ...(excusing && r.completed_date === today ? { completed_date: undefined } : {}),
+    })
   },
 
   // 📥 手動從 GitHub 讀取資料

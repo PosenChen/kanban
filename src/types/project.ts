@@ -69,6 +69,7 @@ export interface Routine {
   tags: string[]          // 今日活動（milestone）含任一標籤即觸發
   sort_order: number
   completed_date?: string // YYYY-MM-DD，最後勾選日；隔天自動失效
+  excused_date?: string   // YYYY-MM-DD，最後豁免日（客觀條件不允許執行）；隔天自動失效；與 completed_date 互斥
   created_at: string
   updated_at: string
 }

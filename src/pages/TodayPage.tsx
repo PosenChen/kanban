@@ -191,14 +191,16 @@ function TodayPage() {
                 <p className="text-xs font-medium text-purple-500 mb-1.5">流水帳（{board.routinesTodo.length}）</p>
                 <div className="space-y-1.5">
                   {board.routinesTodo.map(r => (
-                    <label key={r.id} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 cursor-pointer transition-colors">
-                      <input
-                        type="checkbox"
-                        checked={false}
-                        onChange={() => projectStore.toggleRoutineDone(r.id, today)}
-                        className="w-4 h-4 accent-purple-500 flex-shrink-0"
-                      />
-                      <span className="text-sm text-gray-800 dark:text-gray-100 flex-1 min-w-0 truncate">{r.name}</span>
+                    <div key={r.id} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-colors">
+                      <label className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={false}
+                          onChange={() => projectStore.toggleRoutineDone(r.id, today)}
+                          className="w-4 h-4 accent-purple-500 flex-shrink-0"
+                        />
+                        <span className="text-sm text-gray-800 dark:text-gray-100 flex-1 min-w-0 truncate">{r.name}</span>
+                      </label>
                       {r.tags.length > 0 && (
                         <span className="flex gap-0.5 flex-shrink-0">
                           {r.tags.map(tag => (
@@ -206,7 +208,36 @@ function TodayPage() {
                           ))}
                         </span>
                       )}
-                    </label>
+                      <button
+                        onClick={() => projectStore.toggleRoutineExcused(r.id, today)}
+                        title="客觀條件不允許執行（豁免）——如上班才能做的事但今天休假"
+                        className="text-[10px] px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 text-gray-400 hover:border-gray-400 hover:text-gray-500 flex-shrink-0 transition-colors"
+                      >
+                        休
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 今日豁免（客觀條件不允許執行） */}
+            {board.routinesExcused.length > 0 && (
+              <div className="mb-3">
+                <p className="text-xs font-medium text-gray-400 dark:text-gray-500 mb-1.5">今日豁免（{board.routinesExcused.length}）</p>
+                <div className="space-y-1.5">
+                  {board.routinesExcused.map(r => (
+                    <div key={r.id} className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-100 dark:border-gray-700/50 bg-gray-50 dark:bg-gray-900">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 flex-shrink-0">休</span>
+                      <span className="text-sm text-gray-400 dark:text-gray-500 line-through flex-1 min-w-0 truncate">{r.name}</span>
+                      <button
+                        onClick={() => projectStore.toggleRoutineExcused(r.id, today)}
+                        title="取消豁免（回到流水帳待辦）"
+                        className="text-[10px] px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-600 text-gray-400 hover:border-gray-400 hover:text-gray-500 flex-shrink-0 transition-colors"
+                      >
+                        撤銷
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>

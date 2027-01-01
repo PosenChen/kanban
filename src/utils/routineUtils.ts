@@ -30,3 +30,9 @@ export function getActiveRoutines(routines: Routine[], today: Date, todayTags: S
 export function isDoneToday(r: Routine, today: string): boolean {
   return r.completed_date === today
 }
+
+/** 今日是否被豁免（客觀條件不允許執行——如休假、上班才能做的事但今天放假）。
+ *  與 isDoneToday 互斥：蓋豁免戳會清除勾選戳（反之亦然）。 */
+export function isExcusedToday(r: Routine, today: string): boolean {
+  return r.excused_date === today
+}

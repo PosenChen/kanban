@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { matchesToday, getActiveRoutines, isDoneToday, todayStr } from './routineUtils'
+import { matchesToday, getActiveRoutines, isDoneToday, isExcusedToday, todayStr } from './routineUtils'
 import type { Routine } from '@/types/project'
 
 const base = (o: Partial<Routine>): Routine => ({
@@ -55,6 +55,22 @@ describe('isDoneToday', () => {
     expect(isDoneToday(base({ completed_date: d }), d)).toBe(true)
     expect(isDoneToday(base({ completed_date: '2026-08-30' }), d)).toBe(false)
     expect(isDoneToday(base({}), d)).toBe(false)
+  })
+})
+
+describe('isExcusedToday（20270101 豁免）', () => {
+  it('excused_date === 今日 → 豁免；隔天自動失效', () => {
+    const d = '2026-08-31'
+    expect(isExcusedToday(base({ excused_date: d }), d)).toBe(true)
+    expect(isExcusedToday(base({ excused_date: '2026-08-30' }), d)).toBe(false)
+    expect(isExcusedToday(base({}), d)).toBe(false)
+  })
+
+  it('與勾選互斥語意：有 excused_date 不影響 isDoneToday 判定（互斥由 store 層保證）', () => {
+    const d = '2026-08-31'
+    // 純函式各自獨立判定；store 的 toggle 保證同一天不會兩個戳同時存在
+    expect(isExcusedToday(base({ excused_date: d }), d)).toBe(true)
+    expect(isDoneToday(base({ excused_date: d }), d)).toBe(false)
   })
 })
 

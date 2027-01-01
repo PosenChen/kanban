@@ -54,6 +54,26 @@ describe('流水帳（routine）聚合', () => {
     expect(board.routinesDone.map(r => r.id)).toEqual(['r1'])
   })
 
+  it('今日已豁免（excused_date = today）→ routinesExcused 且不在 routinesTodo', () => {
+    const board = buildTodayBoard([], [mkRoutine('r1', { monthDays: [28], excused_date: TODAY })], [], [], TODAY, new Set())
+    expect(board.routinesTodo).toEqual([])
+    expect(board.routinesExcused.map(r => r.id)).toEqual(['r1'])
+    expect(board.routinesDone).toEqual([])
+  })
+
+  it('昨日豁免（今天重新觸發）→ 回到 routinesTodo', () => {
+    const board = buildTodayBoard([], [mkRoutine('r1', { monthDays: [28], excused_date: '2026-12-27' })], [], [], TODAY, new Set())
+    expect(board.routinesTodo.map(r => r.id)).toEqual(['r1'])
+    expect(board.routinesExcused).toEqual([])
+  })
+
+  it('豁免與勾選并存（理論上不該發生）→ 勾優先：進 routinesDone、不進 Todo/Excused', () => {
+    const board = buildTodayBoard([], [mkRoutine('r1', { monthDays: [28], completed_date: TODAY, excused_date: TODAY })], [], [], TODAY, new Set())
+    expect(board.routinesTodo).toEqual([])
+    expect(board.routinesExcused).toEqual([])
+    expect(board.routinesDone.map(r => r.id)).toEqual(['r1'])
+  })
+
   it('標籤維度觸發：今日活動含相符標籤 → routinesTodo', () => {
     const m = mkMilestone('m1', { tags: ['工作'] })
     const board = buildTodayBoard([], [mkRoutine('rt', { tags: ['工作'] })], [], [m], TODAY, new Set(['工作']))
@@ -178,7 +198,7 @@ describe('專案／活動聚合', () => {
 it('全空輸入 → 全部空陣列', () => {
   const board = buildTodayBoard([], [], [], [], TODAY, new Set())
   expect(board).toEqual({
-    routinesTodo: [], routinesDone: [],
+    routinesTodo: [], routinesDone: [], routinesExcused: [],
     todosOverdue: [], todosDueToday: [], todosDoneToday: [], todosUndated: [],
     projectsToday: [], projectsDoneToday: [], milestonesToday: [],
   })

@@ -1,13 +1,14 @@
 import type { Todo, Routine, Project, Milestone } from '@/types/project'
-import { getActiveRoutines, isDoneToday } from '@/utils/routineUtils'
+import { getActiveRoutines, isDoneToday, isExcusedToday } from '@/utils/routineUtils'
 import { dateToStr } from '@/utils/dateUtils'
 
 // 今日儀表板聚合純函式（20261228 Today-First）。
 // 所有日期比較以注入的 today 字串（YYYY-MM-DD）為準，不依賴真實時鐘——可單測、無時間炸彈。
 
 export interface TodayBoard {
-  routinesTodo: Routine[]      // 今日觸發 && 未勾選（sort_order 續用 getActiveRoutines 排序）
+  routinesTodo: Routine[]      // 今日觸發 && 未勾選 && 未豁免（sort_order 續用 getActiveRoutines 排序）
   routinesDone: Routine[]      // completed_date === today（只看勾選日，獨立於今日是否觸發）
+  routinesExcused: Routine[]   // 今日觸發 && excused_date === today（客觀條件不允許執行；不進待辦計數）
   todosOverdue: Todo[]         // !completed && due_date < today（最逾期先）
   todosDueToday: Todo[]        // !completed && due_date === today（sort_order 升冪）
   todosDoneToday: Todo[]       // completed && completed_date === today（updated_at 新→舊）
@@ -32,7 +33,9 @@ export function buildTodayBoard(
 ): TodayBoard {
   // ── 流水帳 ──
   const active = getActiveRoutines(routines, new Date(today + 'T00:00:00'), todayTags)
-  const routinesTodo = active.filter(r => !isDoneToday(r, today))
+  const routinesTodo = active.filter(r => !isDoneToday(r, today) && !isExcusedToday(r, today))
+  // 防衛：store 層保證勾選/豁免互斥；若舊資料兩戳并存，勾優先（不進豁免清單）
+  const routinesExcused = active.filter(r => isExcusedToday(r, today) && !isDoneToday(r, today))
   const routinesDone = routines
     .filter(r => isDoneToday(r, today))
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
@@ -73,7 +76,7 @@ export function buildTodayBoard(
     .sort((a, b) => a.start_date.localeCompare(b.start_date))
 
   return {
-    routinesTodo, routinesDone,
+    routinesTodo, routinesDone, routinesExcused,
     todosOverdue, todosDueToday, todosDoneToday, todosUndated,
     projectsToday, projectsDoneToday, milestonesToday,
   }

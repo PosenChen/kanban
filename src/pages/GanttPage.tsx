@@ -5,7 +5,7 @@ import { projectStore, setStorageSource } from '@/data/localStorageStore'
 import { STATUS_CONFIG, WEEKDAY_LABELS, type Project, type Milestone, type Todo, type Routine } from '@/types/project'
 import { getTagPresets } from '@/utils/tagPresets'
 import { dateToStr, getDaysDiff } from '@/utils/dateUtils'
-import { getActiveRoutines, isDoneToday, todayStr } from '@/utils/routineUtils'
+import { getActiveRoutines, isDoneToday, isExcusedToday, todayStr } from '@/utils/routineUtils'
 import { nextIdAfter } from '@/utils/reorderUtils'
 import { useDragReorder } from '@/hooks/useDragReorder'
 import { useTheme } from '@/utils/theme'
@@ -844,15 +844,16 @@ function GanttPage() {
               待辦
             </button>
             {(() => {
-              // 流水帳狀態提醒：未完成 → -count 徽章 + 脈動；全部完成 → 綠勾；今日無流水帳 → 原樣
+              // 流水帳狀態提醒：未完成 → -count 徽章 + 脈動；全部完成（含豁免）→ 綠勾；今日無流水帳 → 原樣
               const total = activeRoutines.length
               const done = activeRoutines.filter(r => isDoneToday(r, today)).length
-              const pending = total - done
+              const excused = activeRoutines.filter(r => isExcusedToday(r, today)).length
+              const pending = total - done - excused
               const allDone = total > 0 && pending === 0
               return (
                 <button
                   onClick={openRoutineModal}
-                  title={total === 0 ? '流水帳' : allDone ? '今日流水帳已全部完成' : `今日流水帳還有 ${pending} 項未完成`}
+                  title={total === 0 ? '流水帳' : allDone ? (excused > 0 ? `今日流水帳已處理完畢（含豁免 ${excused} 項）` : '今日流水帳已全部完成') : `今日流水帳還有 ${pending} 項未完成`}
                   className="relative flex items-center gap-1 px-2 md:px-3 py-1.5 md:py-2 rounded-lg text-sm font-medium transition-colors bg-amber-500 text-white hover:bg-amber-600 border border-amber-600"
                 >
                   <svg className="hidden md:block w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1611,7 +1612,7 @@ function GanttPage() {
                 <span className="text-xs font-normal text-gray-400">{today}</span>
                 {activeRoutines.length > 0 && (
                   <span className="bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full text-xs">
-                    {activeRoutines.filter(r => isDoneToday(r, today)).length}/{activeRoutines.length}
+                    {activeRoutines.filter(r => isDoneToday(r, today) || isExcusedToday(r, today)).length}/{activeRoutines.length}
                   </span>
                 )}
               </h3>
@@ -1634,10 +1635,11 @@ function GanttPage() {
                 <div className="space-y-2">
                   {activeRoutines.map(r => {
                     const done = isDoneToday(r, today)
+                    const excused = isExcusedToday(r, today)
                     return (
                       <div
                         key={r.id}
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-colors ${done ? 'bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700'}`}
+                        className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-colors ${done || excused ? 'bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700'}`}
                       >
                         <button
                           onClick={() => projectStore.toggleRoutineDone(r.id, today)}
@@ -1649,9 +1651,19 @@ function GanttPage() {
                             </svg>
                           )}
                         </button>
-                        <span className={`flex-1 text-sm cursor-pointer ${done ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-700 dark:text-gray-200'}`} onClick={() => projectStore.toggleRoutineDone(r.id, today)}>
+                        <span className={`flex-1 text-sm cursor-pointer ${done || excused ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-700 dark:text-gray-200'}`} onClick={() => projectStore.toggleRoutineDone(r.id, today)}>
                           {r.name}
                         </span>
+                        {excused && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 flex-shrink-0">休</span>
+                        )}
+                        <button
+                          onClick={() => projectStore.toggleRoutineExcused(r.id, today)}
+                          title={excused ? '取消豁免' : '客觀條件不允許執行（豁免）'}
+                          className={`text-[10px] px-1.5 py-0.5 rounded border flex-shrink-0 transition-colors ${excused ? 'border-gray-400 text-gray-500 hover:border-gray-500' : 'border-gray-300 dark:border-gray-600 text-gray-400 hover:border-gray-400 hover:text-gray-500'}`}
+                        >
+                          休
+                        </button>
                         <span className="text-[10px] text-gray-400 dark:text-gray-500 flex-shrink-0">
                           {r.weekdays.length > 0 && r.weekdays.map(d => WEEKDAY_LABELS[d]).join('/')}
                           {r.weekdays.length > 0 && (r.monthDays.length > 0 || r.tags.length > 0) && ' · '}
@@ -1662,8 +1674,8 @@ function GanttPage() {
                       </div>
                     )
                   })}
-                  {activeRoutines.length > 0 && activeRoutines.every(r => isDoneToday(r, today)) && (
-                    <p className="text-center text-sm text-amber-500 pt-2">🎉 今天的全部完成了！</p>
+                  {activeRoutines.length > 0 && activeRoutines.every(r => isDoneToday(r, today) || isExcusedToday(r, today)) && (
+                    <p className="text-center text-sm text-amber-500 pt-2">🎉 今天的全部處理完畢！</p>
                   )}
                 </div>
               )
